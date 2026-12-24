@@ -256,10 +256,10 @@ export function createCartEntity(dynamicRoot) {
  * 売り場: 30m (X:-15..+15) × 24m (Z:-6..+18) × 天井高 4.8m
  * バックヤード: 18m (X:-9..+9) × 8m (Z:-14..-6) × 天井高 4.4m
  * 独立7ゾーン:
- *   1. 青果部門 (右サイド X:+7.4..+15, Z:+0.6..+12.0)
+ *   1. 青果部門 (左サイド X:-15..-7.4, Z:+0.6..+12.0)
  *   2. お惣菜・ベーカリー部門 (右奥 X:+4.8..+15, Z:-6.0..+0.6)
  *   3. 鮮魚・精肉部門 (左奥 X:-15..-4.8, Z:-6.0..+0.6)
- *   4. 日配・冷凍食品部門 (左サイド X:-15..-7.4, Z:+0.6..+12.0)
+ *   4. 日配・冷凍食品部門 (右サイド X:+7.4..+15, Z:+0.6..+12.0)
  *   5. グロッサリー部門 (中央 X:-7.2..+7.2, Z:+1.4..+11.6)
  *   6. お会計・サービスエリア (左手前 X:-15..+6.2, Z:+12.2..+18.0)
  *   7. お客様出入口・風除室 (右手前 X:+8.2..+13.4, Z:+18.0..+21.0)
@@ -290,14 +290,14 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
     // 中央グロッサリー（標準白）
     [0.0, 4.3, 4.0, '#fffdf7', 1.5, 20],
     [0.0, 4.3, 10.0, '#fffdf7', 1.4, 20],
-    // 青果部門（暖かみのあるフレッシュ暖白）
-    [11.0, 4.1, 6.2, '#fff3dc', 1.65, 17],
+    // 青果部門（暖かみのあるフレッシュ暖白・左サイド）
+    [-11.0, 4.1, 6.2, '#fff3dc', 1.65, 17],
     // お惣菜・ベーカリー部門（美味しそうに見える暖色）
     [10.0, 4.1, -2.8, '#ffecd1', 1.75, 16],
     // 鮮魚・精肉部門（清潔感ある白青系）
     [-10.0, 4.1, -2.8, '#eef7ff', 1.75, 16],
-    // 日配・冷凍部門（クールな昼白色）
-    [-11.0, 4.1, 6.2, '#f0f7ff', 1.65, 17],
+    // 日配・冷凍部門（クールな昼白色・右サイド）
+    [11.0, 4.1, 6.2, '#f0f7ff', 1.65, 17],
     // レジ・会計エリア（明るい白色）
     [-5.0, 4.2, 15.0, '#fffef9', 1.5, 18],
     // 風除室
@@ -359,14 +359,14 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
     }
   }
 
-  // 1. 青果部門：木目調フロア
-  addZoneFloor(7.4, 14.96, 0.6, 12.0, makeProduceFloorTexture(5, 8), 0.58, '#8a5d34');
+  // 1. 青果部門：木目調フロア（左サイド）
+  addZoneFloor(-14.96, -7.4, 0.6, 12.0, makeProduceFloorTexture(5, 8), 0.58, '#8a5d34');
   // 2. お惣菜・ベーカリー部門：暖色テラコッタタイル
   addZoneFloor(4.8, 14.96, -5.96, 0.6, makeDeliFloorTexture(6, 4), 0.56, '#b45309');
   // 3. 鮮魚・精肉部門：清潔ブルーグレー衛生タイル
   addZoneFloor(-14.96, -4.8, -5.96, 0.6, makeFreshFloorTexture(6, 4), 0.44, '#0284c7');
-  // 4. 日配・冷凍部門：クールライトグレータイル
-  addZoneFloor(-14.96, -7.4, 0.6, 12.0, makeDairyFloorTexture(5, 8), 0.42, '#0369a1');
+  // 4. 日配・冷凍部門：クールライトグレータイル（右サイド）
+  addZoneFloor(7.4, 14.96, 0.6, 12.0, makeDairyFloorTexture(5, 8), 0.42, '#0369a1');
   // 6. お会計・レジエリア：ソフトベージュタイル
   addZoneFloor(-14.96, 6.2, 12.2, 17.96, makeCheckoutFloorTexture(13, 4), 0.46, '#b5aa98');
 
@@ -595,9 +595,9 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
   buildMeatSeafoodZone(scene, addObstacle);
   // 部門2: お惣菜・ベーカリー部門（右奥独立ブース）
   buildDeliBakeryZone(scene, addObstacle);
-  // 部門3: 日配・乳製品・冷凍食品部門（左サイド独立ゾーン）
+  // 部門3: 日配・乳製品・冷凍食品部門（右サイド独立ゾーン）
   buildDairyFrozenZone(scene, addObstacle);
-  // 部門4: 青果部門（右サイド独立ゾーン）
+  // 部門4: 青果部門（左サイド独立ゾーン）
   buildProduceZone(scene, addObstacle);
   // 部門5: グロッサリー部門（中央独立ゾーン・4列ゴンドラ・プレイヤブル品出し3区画）
   buildGroceryZone(scene, addObstacle, shelfZones);
@@ -814,7 +814,7 @@ function buildDeliBakeryZone(scene, addObstacle) {
 
   // 西側仕切り壁（X=+4.8, Z:-5.9..-2.6）＋南西開口（Z:-2.6..+0.6 幅3.2m）
   addPartitionWall(scene, addObstacle, 4.8, -4.25, 0.18, 3.3, 1.35, woodMat, warmGlass, 2.55);
-  // 南側低仕切り（X:+4.8..+7.6 と X:+11.4..+14.9、中央 X:+7.6..+11.4 は青果部門へ直結する幅3.8m開口）
+  // 南側低仕切り（X:+4.8..+7.6 と X:+11.4..+14.9、中央 X:+7.6..+11.4 は日配・冷凍食品部門へ直結する幅3.8m開口）
   addPartitionWall(scene, addObstacle, 6.2, 0.6, 2.8, 0.18, 1.25, woodMat, warmGlass, 2.1);
   addPartitionWall(scene, addObstacle, 13.15, 0.6, 3.5, 0.18, 1.25, woodMat, warmGlass, 2.1);
 
@@ -936,7 +936,7 @@ function buildDeliBakeryZone(scene, addObstacle) {
 }
 
 /* =========================================================
- * 部門3：日配・乳製品・冷凍食品部門（左サイド独立ゾーン X:-15..-7.4, Z:+0.6..+12.0）
+ * 部門3：日配・乳製品・冷凍食品部門（右サイド独立ゾーン X:+7.4..+15, Z:+0.6..+12.0）
  * ========================================================= */
 function buildDairyFrozenZone(scene, addObstacle) {
   const partMat = new THREE.MeshStandardMaterial({ color: '#dce8f2', roughness: 0.55 });
@@ -947,19 +947,24 @@ function buildDairyFrozenZone(scene, addObstacle) {
     roughness: 0.1,
   });
 
-  // 東側境界（X=-7.4）の北端・南端に低仕切り＋柱（中央 Z:+2.4..+10.2 幅7.8mは開放）
-  addPartitionWall(scene, addObstacle, -7.4, 1.5, 0.18, 1.8, 1.25, partMat, glassMat, 2.15);
-  addPartitionWall(scene, addObstacle, -7.4, 11.1, 0.18, 1.8, 1.25, partMat, glassMat, 2.15);
+  // 西側境界（X=+7.4）の北端・南端に低仕切り＋柱（中央 Z:+2.4..+10.2 幅7.8mは開放）
+  addPartitionWall(scene, addObstacle, 7.4, 1.5, 0.18, 1.8, 1.25, partMat, glassMat, 2.15);
+  addPartitionWall(scene, addObstacle, 7.4, 11.1, 0.18, 1.8, 1.25, partMat, glassMat, 2.15);
 
-  // 頭上大型ゲート看板（グロッサリー側に向けて配置）
+  // 頭上大型ゲート看板（お客様出入口側・グロッサリー側の2面）
   addZoneGateSign(scene, {
-    x: -7.4, y: 3.3, z: 6.3, width: 4.8, rotY: Math.PI / 2,
+    x: 11.1, y: 3.15, z: 12.0, width: 4.6,
+    jpTitle: '日配・乳製品・冷凍食品', enSub: 'DAIRY, CHILLED & FROZEN',
+    bgHex: '#0c4a6e', accentHex: '#38bdf8',
+  });
+  addZoneGateSign(scene, {
+    x: 7.4, y: 3.3, z: 6.3, width: 4.8, rotY: Math.PI / 2,
     jpTitle: '日配・乳製品・冷凍食品', enSub: 'DAIRY, CHILLED & FROZEN',
     bgHex: '#0c4a6e', accentHex: '#38bdf8',
   });
 
-  // 左壁：長さ 10.2m 多段オープン冷蔵ショーケース（X = -14.5, Z = +6.3）
-  const caseX = -14.5;
+  // 右壁：長さ 10.2m 多段オープン冷蔵ショーケース（X = +14.5, Z = +6.3）
+  const caseX = 14.5;
   const caseZ = 6.3;
   const caseD = 0.8;
   const caseLen = 10.2;
@@ -981,7 +986,7 @@ function buildDairyFrozenZone(scene, addObstacle) {
   g.add(base);
 
   const back = new THREE.Mesh(new THREE.BoxGeometry(0.08, caseH, caseLen), bodyWhite);
-  back.position.set(-caseD / 2 + 0.04, caseH / 2, 0);
+  back.position.set(caseD / 2 - 0.04, caseH / 2, 0);
   g.add(back);
 
   const canopy = new THREE.Mesh(new THREE.BoxGeometry(caseD, 0.18, caseLen), bodyWhite);
@@ -990,7 +995,7 @@ function buildDairyFrozenZone(scene, addObstacle) {
   g.add(canopy);
 
   const topLed = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, caseLen - 0.2), ledStripMat);
-  topLed.position.set(0.24, caseH - 0.19, 0);
+  topLed.position.set(-0.24, caseH - 0.19, 0);
   g.add(topLed);
 
   [-caseLen / 2 + 0.03, caseLen / 2 - 0.03].forEach((sz) => {
@@ -998,7 +1003,7 @@ function buildDairyFrozenZone(scene, addObstacle) {
     sideGlass.position.set(0, 1.18, sz);
     g.add(sideGlass);
     const edgePost = new THREE.Mesh(new THREE.BoxGeometry(0.04, caseH, 0.05), steelMat);
-    edgePost.position.set(caseD / 2 - 0.02, caseH / 2, sz);
+    edgePost.position.set(-caseD / 2 + 0.02, caseH / 2, sz);
     g.add(edgePost);
   });
 
@@ -1012,11 +1017,11 @@ function buildDairyFrozenZone(scene, addObstacle) {
 
   shelfYs.forEach((sy, rowIdx) => {
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(caseD - 0.12, 0.035, caseLen - 0.12), steelMat);
-    shelf.position.set(-0.02, sy, 0);
+    shelf.position.set(0.02, sy, 0);
     g.add(shelf);
 
     const subLed = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, caseLen - 0.2), ledStripMat);
-    subLed.position.set(0.26, sy - 0.022, 0);
+    subLed.position.set(-0.26, sy - 0.022, 0);
     g.add(subLed);
 
     const mats = palette[rowIdx].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.34 }));
@@ -1029,14 +1034,14 @@ function buildDairyFrozenZone(scene, addObstacle) {
       const pz = -caseLen / 2 + 0.26 + (i / (cols - 1)) * (caseLen - 0.52);
       const mat = mats[Math.floor(i / 5) % mats.length];
       const item = new THREE.Mesh(itemGeo, mat);
-      item.position.set(0.15, sy + 0.02 + itemH / 2, pz);
+      item.position.set(-0.15, sy + 0.02 + itemH / 2, pz);
       g.add(item);
       const itemBack = new THREE.Mesh(itemGeo, mat);
-      itemBack.position.set(-0.09, sy + 0.02 + itemH / 2, pz);
+      itemBack.position.set(0.09, sy + 0.02 + itemH / 2, pz);
       g.add(itemBack);
     }
   });
-  addObstacle(caseX - caseD / 2 - 0.06, caseX + caseD / 2 + 0.04, caseZ - caseLen / 2 - 0.04, caseZ + caseLen / 2 + 0.04);
+  addObstacle(caseX - caseD / 2 - 0.04, caseX + caseD / 2 + 0.06, caseZ - caseLen / 2 - 0.04, caseZ + caseLen / 2 + 0.04);
 
   // 中央アイランド：平型冷凍ショーケース × 2台（アイス・冷凍食品）
   const freezerConfigs = [
@@ -1048,7 +1053,7 @@ function buildDairyFrozenZone(scene, addObstacle) {
 
   freezerConfigs.forEach((cfg) => {
     const fg = new THREE.Group();
-    fg.position.set(-10.6, 0, cfg.z);
+    fg.position.set(10.6, 0, cfg.z);
     scene.add(fg);
 
     const w = 1.48;
@@ -1085,49 +1090,49 @@ function buildDairyFrozenZone(scene, addObstacle) {
     pop.position.set(0, 1.38, 0);
     fg.add(pop);
 
-    addObstacle(-10.6 - w / 2 - 0.05, -10.6 + w / 2 + 0.05, cfg.z - d / 2 - 0.05, cfg.z + d / 2 + 0.05);
+    addObstacle(10.6 - w / 2 - 0.05, 10.6 + w / 2 + 0.05, cfg.z - d / 2 - 0.05, cfg.z + d / 2 + 0.05);
   });
 }
 
 /* =========================================================
- * 部門4：青果部門（右サイド独立ゾーン X:+7.4..+15, Z:+0.6..+12.0）
+ * 部門4：青果部門（左サイド独立ゾーン X:-15..-7.4, Z:+0.6..+12.0）
  * ========================================================= */
 function buildProduceZone(scene, addObstacle) {
   const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodPanelTexture('#9c6e42', '#7a522c'), roughness: 0.65 });
   const darkWoodMat = new THREE.MeshStandardMaterial({ map: makeWoodPanelTexture('#6b4728', '#4f331a'), roughness: 0.7 });
   const crateGreen = new THREE.MeshStandardMaterial({ color: '#1f5e3b', roughness: 0.55 });
 
-  // 西側境界（X=+7.4）の北端・南端に木製パーテーション（中央 Z:+2.4..+10.2 幅7.8mは開放）
-  addPartitionWall(scene, addObstacle, 7.4, 1.5, 0.18, 1.8, 1.25, woodMat, null, 1.25);
-  addPartitionWall(scene, addObstacle, 7.4, 11.1, 0.18, 1.8, 1.25, woodMat, null, 1.25);
+  // 東側境界（X=-7.4）の北端・南端に木製パーテーション（中央 Z:+2.4..+10.2 幅7.8mは開放）
+  addPartitionWall(scene, addObstacle, -7.4, 1.5, 0.18, 1.8, 1.25, woodMat, null, 1.25);
+  addPartitionWall(scene, addObstacle, -7.4, 11.1, 0.18, 1.8, 1.25, woodMat, null, 1.25);
 
   // 青果ゾーン頭上の木製パーゴラ梁（日本のスーパー青果売場の定番演出！）
   for (let pz = 1.6; pz <= 11.0; pz += 1.55) {
     const beam = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.12, 0.12), darkWoodMat);
-    beam.position.set(11.1, 3.65, pz);
+    beam.position.set(-11.1, 3.65, pz);
     scene.add(beam);
   }
-  [7.6, 14.6].forEach((px) => {
+  [-14.6, -7.6].forEach((px) => {
     const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 10.0), darkWoodMat);
     rail.position.set(px, 3.65, 6.3);
     scene.add(rail);
   });
 
-  // 頭上大型ゲート看板（お客様出入口側・グロッサリー側の2面）
+  // 頭上大型ゲート看板（レジ側・グロッサリー側の2面）
   addZoneGateSign(scene, {
-    x: 11.1, y: 3.15, z: 12.0, width: 4.6,
+    x: -11.1, y: 3.15, z: 12.0, width: 4.6,
     jpTitle: '青果・新鮮野菜コーナー', enSub: 'FRESH PRODUCE & FRUITS',
     bgHex: '#1b5e36', accentHex: '#86efac',
   });
   addZoneGateSign(scene, {
-    x: 7.4, y: 3.3, z: 6.3, width: 4.6, rotY: Math.PI / 2,
+    x: -7.4, y: 3.3, z: 6.3, width: 4.6, rotY: Math.PI / 2,
     jpTitle: '青果・くだもの', enSub: 'FRESH PRODUCE',
     bgHex: '#1b5e36', accentHex: '#facc15',
   });
 
-  // 右壁（X=+14.48）：長さ 9.8m 傾斜青果オープンケース
+  // 左壁（X=-14.48）：長さ 9.8m 傾斜青果オープンケース
   const wallVeg = new THREE.Group();
-  wallVeg.position.set(14.48, 0, 6.3);
+  wallVeg.position.set(-14.48, 0, 6.3);
   scene.add(wallVeg);
 
   const wLen = 9.8;
@@ -1137,7 +1142,7 @@ function buildProduceZone(scene, addObstacle) {
   wallVeg.add(wBase);
 
   const wBack = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.05, wLen), woodMat);
-  wBack.position.set(0.38, 1.025, 0);
+  wBack.position.set(-0.38, 1.025, 0);
   wallVeg.add(wBack);
 
   const wCanopy = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.16, wLen), darkWoodMat);
@@ -1151,12 +1156,12 @@ function buildProduceZone(scene, addObstacle) {
       const pz = -wLen / 2 + 0.4 + (i / 15) * (wLen - 0.8);
       const vMat = new THREE.MeshStandardMaterial({ color: vegPalette[(i + rIdx * 2) % vegPalette.length], roughness: 0.6 });
       const crate = new THREE.Mesh(vegGeo, vMat);
-      crate.position.set(-0.04, sy, pz);
-      crate.rotation.z = 0.22;
+      crate.position.set(0.04, sy, pz);
+      crate.rotation.z = -0.22;
       wallVeg.add(crate);
     }
   });
-  addObstacle(14.0, 15.05, 6.3 - wLen / 2 - 0.05, 6.3 + wLen / 2 + 0.05);
+  addObstacle(-15.05, -14.0, 6.3 - wLen / 2 - 0.05, 6.3 + wLen / 2 + 0.05);
 
   // 中央アイランド：木製青果平台ワゴン × 3台
   const produceConfigs = [
@@ -1168,7 +1173,7 @@ function buildProduceZone(scene, addObstacle) {
 
   produceConfigs.forEach((cfg) => {
     const g = new THREE.Group();
-    g.position.set(10.7, 0, cfg.z);
+    g.position.set(-10.7, 0, cfg.z);
     scene.add(g);
 
     const table = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.78, 2.0), woodMat);
@@ -1200,7 +1205,7 @@ function buildProduceZone(scene, addObstacle) {
     pop.position.set(0, 1.38, 0);
     g.add(pop);
 
-    addObstacle(9.86, 11.54, cfg.z - 1.05, cfg.z + 1.05);
+    addObstacle(-11.54, -9.86, cfg.z - 1.05, cfg.z + 1.05);
   });
 }
 
