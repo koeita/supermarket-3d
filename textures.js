@@ -5,9 +5,62 @@ import * as THREE from 'three';
  * ========================================================= */
 export const ITEMS_PER_BOX = 4;
 
+export const DEPARTMENTS = {
+  grocery: {
+    id: 'grocery',
+    name: 'グロッサリー',
+    shortName: '食品・飲料',
+    backyardName: 'グロッサリー倉庫',
+    color: '#247347',
+    boxBase: '#ba8f60',
+    boxDark: '#6b4722',
+  },
+  produce: {
+    id: 'produce',
+    name: '青果',
+    shortName: '青果',
+    backyardName: '青果バックヤード',
+    color: '#16a34a',
+    boxBase: '#3c7a4e',
+    boxDark: '#1c4529',
+  },
+  fresh: {
+    id: 'fresh',
+    name: '鮮魚・精肉',
+    shortName: '鮮魚・精肉',
+    backyardName: '鮮魚・精肉加工室',
+    color: '#0284c7',
+    boxBase: '#cfdbe4',
+    boxDark: '#475569',
+  },
+  deli: {
+    id: 'deli',
+    name: '惣菜・パン',
+    shortName: '惣菜・パン',
+    backyardName: 'お惣菜・パン厨房',
+    color: '#d97706',
+    boxBase: '#9e683b',
+    boxDark: '#523015',
+  },
+  dairy: {
+    id: 'dairy',
+    name: '日配・冷凍',
+    shortName: '日配・冷凍',
+    backyardName: '日配・冷凍保管庫',
+    color: '#0369a1',
+    boxBase: '#4b7ba8',
+    boxDark: '#1e3a5f',
+  },
+};
+
+export const DEPARTMENT_ORDER = ['grocery', 'produce', 'fresh', 'deli', 'dairy'];
+
 export const PRODUCTS = {
+  // ---- 1. グロッサリー部門（10商品：全4列両面ゴンドラ対応） ----
   greentea: {
     id: 'greentea',
+    dept: 'grocery',
+    shape: 'pet',
     name: '緑茶',
     fullName: '京仕立て 濃い緑茶',
     shortName: '濃い緑茶',
@@ -25,6 +78,8 @@ export const PRODUCTS = {
   },
   chips: {
     id: 'chips',
+    dept: 'grocery',
+    shape: 'bag',
     name: 'ポテトチップス',
     fullName: 'うすしお ポテトチップス',
     shortName: 'ポテチ',
@@ -42,6 +97,8 @@ export const PRODUCTS = {
   },
   noodle: {
     id: 'noodle',
+    dept: 'grocery',
+    shape: 'cup',
     name: 'カップ麺',
     fullName: '特製しょうゆ カップ麺',
     shortName: 'カップ麺',
@@ -56,6 +113,413 @@ export const PRODUCTS = {
     accentColor: '#b92b27',
     textColor: '#ffffff',
     popTag: '売れ筋No.1',
+  },
+  curry: {
+    id: 'curry',
+    dept: 'grocery',
+    shape: 'flatbox',
+    name: 'カレールウ',
+    fullName: '熟成スパイス カレールウ',
+    shortName: 'カレールウ',
+    sub: '中辛 180g',
+    priceEx: '218',
+    priceIn: '235',
+    price: '¥218',
+    jan: '4901234 504013',
+    color: '#b45309',
+    lightColor: '#fef3c7',
+    darkColor: '#78350f',
+    accentColor: '#f59e0b',
+    textColor: '#ffffff',
+    popTag: '今晩の主役',
+  },
+  water: {
+    id: 'water',
+    dept: 'grocery',
+    shape: 'pet_large',
+    name: '天然水',
+    fullName: 'アルプス天然水',
+    shortName: '天然水 2L',
+    sub: '2L PET',
+    priceEx: '88',
+    priceIn: '95',
+    price: '¥88',
+    jan: '4901234 505027',
+    color: '#0284c7',
+    lightColor: '#e0f2fe',
+    darkColor: '#0369a1',
+    accentColor: '#38bdf8',
+    textColor: '#ffffff',
+    popTag: 'ケース特価',
+  },
+  cereal: {
+    id: 'cereal',
+    dept: 'grocery',
+    shape: 'tallbox',
+    name: 'グラノーラ',
+    fullName: 'フルーツグラノーラ',
+    shortName: 'グラノーラ',
+    sub: '朝食 500g',
+    priceEx: '498',
+    priceIn: '537',
+    price: '¥498',
+    jan: '4901234 506031',
+    color: '#d97706',
+    lightColor: '#fef3c7',
+    darkColor: '#92400e',
+    accentColor: '#ef4444',
+    textColor: '#ffffff',
+    popTag: '朝食おすすめ',
+  },
+  choco: {
+    id: 'choco',
+    dept: 'grocery',
+    shape: 'flatbox',
+    name: 'チョコレート',
+    fullName: '濃厚ミルクチョコレート',
+    shortName: 'チョコ菓子',
+    sub: '板チョコ 65g',
+    priceEx: '138',
+    priceIn: '149',
+    price: '¥138',
+    jan: '4901234 507045',
+    color: '#9f1239',
+    lightColor: '#ffe4e6',
+    darkColor: '#6b1029',
+    accentColor: '#facc15',
+    textColor: '#ffffff',
+    popTag: 'おやつ定番',
+  },
+  pasta: {
+    id: 'pasta',
+    dept: 'grocery',
+    shape: 'tallbox',
+    name: 'パスタ',
+    fullName: 'イタリア産 スパゲティ',
+    shortName: 'パスタ 500g',
+    sub: '1.6mm 500g',
+    priceEx: '198',
+    priceIn: '213',
+    price: '¥198',
+    jan: '4901234 508059',
+    color: '#b91c1c',
+    lightColor: '#fee2e2',
+    darkColor: '#7f1d1d',
+    accentColor: '#facc15',
+    textColor: '#ffffff',
+    popTag: 'まとめ買い',
+  },
+  beer: {
+    id: 'beer',
+    dept: 'grocery',
+    shape: 'can',
+    name: '缶ビール',
+    fullName: '一番仕込 缶ビール',
+    shortName: '缶ビール',
+    sub: '350ml 缶',
+    priceEx: '198',
+    priceIn: '217',
+    price: '¥198',
+    jan: '4901234 509063',
+    color: '#1d4ed8',
+    lightColor: '#dbeafe',
+    darkColor: '#1e3a8a',
+    accentColor: '#eab308',
+    textColor: '#ffffff',
+    popTag: '晩酌定番',
+  },
+  tissue: {
+    id: 'tissue',
+    dept: 'grocery',
+    shape: 'tissue',
+    name: 'ティッシュ',
+    fullName: 'やわらか BOXティッシュ',
+    shortName: 'ティッシュ',
+    sub: '160組 5箱',
+    priceEx: '298',
+    priceIn: '327',
+    price: '¥298',
+    jan: '4901234 510076',
+    color: '#0f766e',
+    lightColor: '#ccfbf1',
+    darkColor: '#115e59',
+    accentColor: '#38bdf8',
+    textColor: '#ffffff',
+    popTag: '生活応援',
+  },
+
+  // ---- 2. 青果部門（4商品：壁面野菜ケース＋木製ワゴン3台） ----
+  veg: {
+    id: 'veg',
+    dept: 'produce',
+    shape: 'vegbag',
+    name: '葉物野菜',
+    fullName: '朝採れ ほうれん草パック',
+    shortName: '新鮮葉物',
+    sub: '国産 1袋',
+    priceEx: '158',
+    priceIn: '170',
+    price: '¥158',
+    jan: '4901234 601019',
+    color: '#15803d',
+    lightColor: '#dcfce7',
+    darkColor: '#14532d',
+    accentColor: '#86efac',
+    textColor: '#ffffff',
+    popTag: '朝採れ直送',
+  },
+  cabbage: {
+    id: 'cabbage',
+    dept: 'produce',
+    shape: 'sphere_veg',
+    name: 'キャベツ',
+    fullName: '高原産 春キャベツ',
+    shortName: 'キャベツ',
+    sub: '1玉 Lサイズ',
+    priceEx: '158',
+    priceIn: '170',
+    price: '¥158',
+    jan: '4901234 602023',
+    color: '#22c55e',
+    lightColor: '#dcfce7',
+    darkColor: '#166534',
+    accentColor: '#bbf7d0',
+    textColor: '#ffffff',
+    popTag: '旬の野菜',
+  },
+  apple: {
+    id: 'apple',
+    dept: 'produce',
+    shape: 'fruit_red',
+    name: 'りんご',
+    fullName: '青森産 完熟サンふじ',
+    shortName: 'りんご',
+    sub: '蜜入り 1玉',
+    priceEx: '198',
+    priceIn: '213',
+    price: '¥198',
+    jan: '4901234 603037',
+    color: '#dc2626',
+    lightColor: '#fee2e2',
+    darkColor: '#991b1b',
+    accentColor: '#fde047',
+    textColor: '#ffffff',
+    popTag: '完熟特売',
+  },
+  orange: {
+    id: 'orange',
+    dept: 'produce',
+    shape: 'fruit_orange',
+    name: 'みかん',
+    fullName: '和歌山 有田みかん',
+    shortName: '有田みかん',
+    sub: '1ネット',
+    priceEx: '298',
+    priceIn: '321',
+    price: '¥298',
+    jan: '4901234 604041',
+    color: '#ea580c',
+    lightColor: '#ffedd5',
+    darkColor: '#9a3412',
+    accentColor: '#facc15',
+    textColor: '#ffffff',
+    popTag: '甘熟特価',
+  },
+
+  // ---- 3. 鮮魚・精肉部門（3商品：奥壁冷蔵左/右＋中央アイランド） ----
+  fish: {
+    id: 'fish',
+    dept: 'fresh',
+    shape: 'tray_fish',
+    name: 'お刺身',
+    fullName: '本日のお刺身盛合せ',
+    shortName: '刺身パック',
+    sub: '3点盛 1パック',
+    priceEx: '498',
+    priceIn: '537',
+    price: '¥498',
+    jan: '4901234 701016',
+    color: '#0284c7',
+    lightColor: '#e0f2fe',
+    darkColor: '#075985',
+    accentColor: '#fb923c',
+    textColor: '#ffffff',
+    popTag: '市場直送',
+  },
+  pork: {
+    id: 'pork',
+    dept: 'fresh',
+    shape: 'tray_meat',
+    name: '豚肉',
+    fullName: '国産 豚ロース薄切り',
+    shortName: '国産豚肉',
+    sub: '250g パック',
+    priceEx: '328',
+    priceIn: '354',
+    price: '¥328',
+    jan: '4901234 702020',
+    color: '#e11d48',
+    lightColor: '#ffe4e6',
+    darkColor: '#9f1239',
+    accentColor: '#fda4af',
+    textColor: '#ffffff',
+    popTag: '国産特売',
+  },
+  beef: {
+    id: 'beef',
+    dept: 'fresh',
+    shape: 'tray_beef',
+    name: '国産牛肉',
+    fullName: '特選 黒毛和牛ロース',
+    shortName: '国産牛肉',
+    sub: '200g パック',
+    priceEx: '598',
+    priceIn: '645',
+    price: '¥598',
+    jan: '4901234 703034',
+    color: '#b91c1c',
+    lightColor: '#fee2e2',
+    darkColor: '#7f1d1d',
+    accentColor: '#facc15',
+    textColor: '#ffffff',
+    popTag: '本日特売',
+  },
+
+  // ---- 4. お惣菜・ベーカリー部門（3商品：対面台＋弁当平台＋パン台） ----
+  fried: {
+    id: 'fried',
+    dept: 'deli',
+    shape: 'deli_pack',
+    name: '唐揚げ',
+    fullName: '特製 若鶏醤油唐揚げ',
+    shortName: '唐揚げ惣菜',
+    sub: '1パック 6個入',
+    priceEx: '298',
+    priceIn: '321',
+    price: '¥298',
+    jan: '4901234 801013',
+    color: '#d97706',
+    lightColor: '#fef3c7',
+    darkColor: '#92400e',
+    accentColor: '#ef4444',
+    textColor: '#ffffff',
+    popTag: '揚げたて',
+  },
+  bento: {
+    id: 'bento',
+    dept: 'deli',
+    shape: 'bento',
+    name: 'お弁当',
+    fullName: '店内手作り 幕の内弁当',
+    shortName: '手作り弁当',
+    sub: '1食',
+    priceEx: '498',
+    priceIn: '537',
+    price: '¥498',
+    jan: '4901234 802027',
+    color: '#c2410c',
+    lightColor: '#ffedd5',
+    darkColor: '#7c2d12',
+    accentColor: '#facc15',
+    textColor: '#ffffff',
+    popTag: '出来立て',
+  },
+  bread: {
+    id: 'bread',
+    dept: 'deli',
+    shape: 'bread',
+    name: '焼きたてパン',
+    fullName: '窯出し バターロール',
+    shortName: '焼きたてパン',
+    sub: '4個入 袋',
+    priceEx: '228',
+    priceIn: '246',
+    price: '¥228',
+    jan: '4901234 803031',
+    color: '#b45309',
+    lightColor: '#fef3c7',
+    darkColor: '#78350f',
+    accentColor: '#fde68a',
+    textColor: '#ffffff',
+    popTag: '焼きたて',
+  },
+
+  // ---- 5. 日配・乳製品・冷凍食品部門（4商品：多段冷蔵2区画＋冷凍2台） ----
+  milk: {
+    id: 'milk',
+    dept: 'dairy',
+    shape: 'carton',
+    name: '牛乳',
+    fullName: '北海道 特選牛乳',
+    shortName: '特選牛乳',
+    sub: '1000ml 紙パック',
+    priceEx: '198',
+    priceIn: '213',
+    price: '¥198',
+    jan: '4901234 901010',
+    color: '#2563eb',
+    lightColor: '#dbeafe',
+    darkColor: '#1d4ed8',
+    accentColor: '#ffffff',
+    textColor: '#ffffff',
+    popTag: '毎日お得',
+  },
+  yogurt: {
+    id: 'yogurt',
+    dept: 'dairy',
+    shape: 'tub',
+    name: 'ヨーグルト',
+    fullName: '生乳100% ヨーグルト',
+    shortName: 'ヨーグルト',
+    sub: 'プレーン 400g',
+    priceEx: '158',
+    priceIn: '170',
+    price: '¥158',
+    jan: '4901234 902024',
+    color: '#0ea5e9',
+    lightColor: '#e0f2fe',
+    darkColor: '#0369a1',
+    accentColor: '#facc15',
+    textColor: '#ffffff',
+    popTag: '健康習慣',
+  },
+  gyoza: {
+    id: 'gyoza',
+    dept: 'dairy',
+    shape: 'freezer_bag',
+    name: '冷凍ギョーザ',
+    fullName: 'パリッと羽根つき 焼餃子',
+    shortName: '冷凍ギョーザ',
+    sub: '12個入 冷凍',
+    priceEx: '198',
+    priceIn: '213',
+    price: '¥198',
+    jan: '4901234 903038',
+    color: '#dc2626',
+    lightColor: '#fee2e2',
+    darkColor: '#991b1b',
+    accentColor: '#facc15',
+    textColor: '#ffffff',
+    popTag: '冷凍定番',
+  },
+  icecream: {
+    id: 'icecream',
+    dept: 'dairy',
+    shape: 'ice_cup',
+    name: 'アイス',
+    fullName: '濃厚バニラ カップアイス',
+    shortName: 'バニラアイス',
+    sub: '120ml 冷凍',
+    priceEx: '108',
+    priceIn: '116',
+    price: '¥108',
+    jan: '4901234 904042',
+    color: '#0284c7',
+    lightColor: '#e0f2fe',
+    darkColor: '#0c4a6e',
+    accentColor: '#f472b6',
+    textColor: '#ffffff',
+    popTag: 'ひんやり特価',
   },
 };
 
@@ -655,11 +1119,11 @@ export function makeWhiteboardTexture() {
   }
 
   const lines = [
-    ['本日重点補充', '飲料（緑茶）／菓子／カップ麺', '#b91c1c'],
-    ['台車ルール', '最大6箱まで・通路の左側通行', '#1e293b'],
-    ['空箱処理', '潰して青い回収カゴへ投入', '#1e293b'],
+    ['本日業務', '全5部門 24品目の全棚品出し', '#b91c1c'],
+    ['台車ルール', '最大6箱・連絡廊下で全部門移動可', '#1e293b'],
+    ['空箱処理', '中央・西・東の回収カゴへ投入', '#1e293b'],
     ['5S目標', '整理・整頓・清掃・清潔・躾', '#0f766e'],
-    ['早番担当', '佐藤・田中・高橋（品出し）', '#334155'],
+    ['早番担当', '佐藤・田中・高橋（全部門巡回）', '#334155'],
   ];
 
   lines.forEach(([k, v, col], idx) => {
@@ -768,12 +1232,11 @@ export function makeProductLabelTexture(product) {
     ctx.beginPath();
     ctx.ellipse(340, 188, 36, 18, -0.1, 0, Math.PI * 2);
     ctx.fill();
-  } else {
+  } else if (product.id === 'noodle') {
     // カップ麺パッケージ
     ctx.fillStyle = '#faf7f0';
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // 上下の赤金帯（定番カップ麺デザイン）
     ctx.fillStyle = '#b91c1c';
     ctx.fillRect(0, 0, c.width, 46);
     ctx.fillStyle = '#d97706';
@@ -789,6 +1252,34 @@ export function makeProductLabelTexture(product) {
     ctx.fillStyle = '#b91c1c';
     ctx.font = '700 28px "Noto Sans JP", sans-serif';
     ctx.fillText('しょうゆ味  熱湯3分', c.width / 2, 178);
+  } else {
+    // 汎用高品質パッケージラベル（全24商品対応）
+    ctx.fillStyle = product.lightColor || '#f8fafc';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // 上部ブランドカラー帯
+    ctx.fillStyle = product.color;
+    ctx.fillRect(0, 0, c.width, 66);
+    ctx.fillStyle = product.accentColor || '#facc15';
+    ctx.fillRect(0, 66, c.width, 10);
+    ctx.fillRect(0, c.height - 26, c.width, 26);
+
+    // 上部帯のPOPタグ
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 26px "Noto Sans JP", sans-serif';
+    ctx.fillText(product.popTag || 'おすすめ', c.width / 2, 34);
+
+    // 中央商品名
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '700 46px "Noto Sans JP", sans-serif';
+    ctx.fillText(product.shortName, c.width / 2, 134);
+
+    // サブ表記＆価格
+    ctx.fillStyle = product.darkColor || '#334155';
+    ctx.font = '700 24px "Noto Sans JP", "Roboto Mono", sans-serif';
+    ctx.fillText(`${product.sub}  ${product.price}`, c.width / 2, 192);
   }
 
   return toTexture(c);
@@ -800,65 +1291,69 @@ export function makeBoxSideTexture(product, isTop = false) {
   c.height = 384;
   const ctx = c.getContext('2d');
 
-  // クラフト段ボール地
-  ctx.fillStyle = '#ba8f60';
+  const dept = DEPARTMENTS[product.dept] || DEPARTMENTS.grocery;
+  const baseHex = dept.boxBase || '#ba8f60';
+  const darkHex = dept.boxDark || '#5c3c1b';
+
+  // 部門ごとの箱地色（クラフト段ボール／青果コンテナ／発泡保冷／番重／冷蔵クレート）
+  ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // 紙繊維＋微妙な段ボールの縦筋
-  for (let i = 0; i < 800; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(85,54,24,0.06)' : 'rgba(255,238,210,0.05)';
+  // 質感スジ
+  for (let i = 0; i < 450; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
     ctx.fillRect(Math.random() * c.width, Math.random() * c.height, 10, 2);
   }
 
   if (isTop) {
-    // フタの合わせ目＋クラフトテープ
-    ctx.fillStyle = 'rgba(65, 40, 18, 0.32)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
     ctx.fillRect(0, c.height / 2 - 2, c.width, 4);
-    ctx.fillStyle = 'rgba(226, 204, 162, 0.78)';
-    ctx.fillRect(0, c.height / 2 - 26, c.width, 52);
+    ctx.fillStyle = 'rgba(245, 240, 225, 0.62)';
+    ctx.fillRect(0, c.height / 2 - 24, c.width, 48);
 
     // 送り状／商品カテゴリラベル
     ctx.fillStyle = '#faf8f2';
-    ctx.fillRect(24, 24, 210, 106);
+    ctx.fillRect(22, 22, 246, 114);
     ctx.fillStyle = product.color;
-    ctx.fillRect(24, 24, 210, 34);
+    ctx.fillRect(22, 22, 246, 36);
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 20px "Noto Sans JP", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(product.shortName, 129, 42);
+    ctx.fillText(product.shortName, 145, 41);
 
     ctx.fillStyle = '#1f2933';
-    ctx.font = '700 18px "Roboto Mono", sans-serif';
-    ctx.fillText(`QTY: ${ITEMS_PER_BOX} PCS`, 129, 82);
-    // バーコード
-    for (let x = 44; x < 214; x += 5) {
-      ctx.fillRect(x, 100, (x % 3) + 1, 20);
+    ctx.font = '700 17px "Noto Sans JP", sans-serif';
+    ctx.fillText(`${dept.shortName}  入数 ${ITEMS_PER_BOX}`, 145, 82);
+    for (let x = 44; x < 244; x += 5) {
+      ctx.fillRect(x, 104, (x % 3) + 1, 20);
     }
   } else {
     // 商品カラー帯
     ctx.fillStyle = product.color;
-    ctx.fillRect(0, 118, c.width, 134);
+    ctx.fillRect(0, 114, c.width, 138);
 
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 52px "Noto Sans JP", sans-serif';
-    ctx.fillText(product.shortName, c.width / 2, 168);
+    ctx.font = '700 50px "Noto Sans JP", sans-serif';
+    ctx.fillText(product.shortName, c.width / 2, 164);
 
     ctx.font = '700 24px "Roboto Mono", "Noto Sans JP", sans-serif';
-    ctx.fillText(`${product.sub}  入数 ${ITEMS_PER_BOX}`, c.width / 2, 222);
+    ctx.fillText(`${product.sub}  入数 ${ITEMS_PER_BOX}`, c.width / 2, 218);
 
-    // 荷扱いマーク（天地無用・水濡れ注意風）
-    ctx.strokeStyle = 'rgba(42, 26, 12, 0.65)';
+    // 部門タグ（左上）
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fillRect(22, 22, 168, 56);
+    ctx.strokeStyle = darkHex;
     ctx.lineWidth = 4;
-    ctx.strokeRect(24, 22, 112, 66);
-    ctx.fillStyle = 'rgba(42, 26, 12, 0.75)';
+    ctx.strokeRect(22, 22, 168, 56);
+    ctx.fillStyle = '#1e293b';
     ctx.font = '700 20px "Noto Sans JP", sans-serif';
-    ctx.fillText('天地無用', 80, 56);
+    ctx.fillText(dept.shortName, 106, 51);
 
     // JANコード枠
-    ctx.fillStyle = 'rgba(42, 26, 12, 0.72)';
+    ctx.fillStyle = product.dept === 'fresh' ? '#1e293b' : 'rgba(255, 255, 255, 0.9)';
     ctx.font = '700 18px "Roboto Mono", sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(`JAN ${product.jan}`, c.width - 24, 342);
@@ -867,8 +1362,7 @@ export function makeBoxSideTexture(product, isTop = false) {
     }
   }
 
-  // 外周エッジの陰影
-  ctx.strokeStyle = 'rgba(65, 42, 20, 0.25)';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
   ctx.lineWidth = 8;
   ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
 

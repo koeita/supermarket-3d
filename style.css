@@ -135,6 +135,53 @@ body {
   text-align: center;
 }
 
+.hud-dept-list {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud-dept-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.hud-dept-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.hud-dept-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.hud-dept-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.hud-dept-row.done {
+  opacity: 0.55;
+}
+
+.hud-dept-row.done .hud-dept-count {
+  color: #4ade80;
+}
+
 /* Crosshair */
 .crosshair {
   position: absolute;

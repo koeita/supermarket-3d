@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
+  DEPARTMENTS,
+  DEPARTMENT_ORDER,
   PRODUCTS,
   ITEMS_PER_BOX,
   makeBoxSideTexture,
@@ -109,7 +111,9 @@ class SoundFX {
   }
 
   stockItem(productId) {
-    const base = productId === 'greentea' ? 420 : productId === 'chips' ? 500 : 370;
+    const dept = PRODUCTS[productId]?.dept || 'grocery';
+    const baseMap = { grocery: 420, produce: 470, fresh: 380, deli: 510, dairy: 445 };
+    const base = baseMap[dept] || 420;
     this.playTone(base, base * 1.28, 0.09, 'sine', 0.065);
   }
 
@@ -160,6 +164,7 @@ const hudEl = document.getElementById('hud');
 const hudStocked = document.getElementById('hud-stocked');
 const hudProgressBar = document.getElementById('hud-progress-bar');
 const hudTimer = document.getElementById('hud-timer');
+const hudDeptList = document.getElementById('hud-dept-list');
 const hudCart = document.getElementById('hud-cart');
 const hudHolding = document.getElementById('hud-holding');
 const hudPushingBadge = document.getElementById('hud-pushing-badge');
@@ -226,7 +231,7 @@ const curtainStrips = [];
 const autoDoors = [];
 const shelfZones = [];
 const rackSlots = [];
-let recycleHitMesh = null;
+let recycleHitMeshes = [];
 
 const dynamicRoot = new THREE.Group();
 scene.add(dynamicRoot);
@@ -267,7 +272,7 @@ function addObstacle(minX, maxX, minZ, maxZ) {
 /* =========================================================
  * ダンボール箱エンティティ
  * ========================================================= */
-function createBoxEntity(productId, initialBasePos) {
+function createBoxEntity(productId, initialBasePos, rotY = 0) {
   const sideMat = new THREE.MeshStandardMaterial({ map: boxSideTextures[productId], roughness: 0.78 });
   const topMat = new THREE.MeshStandardMaterial({ map: boxTopTextures[productId], roughness: 0.72 });
   const bottomMat = new THREE.MeshStandardMaterial({ color: '#9c7448', roughness: 0.9 });
@@ -279,6 +284,7 @@ function createBoxEntity(productId, initialBasePos) {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
 
+  const initQuat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
   const box = {
     productId,
     remaining: ITEMS_PER_BOX,
@@ -287,11 +293,12 @@ function createBoxEntity(productId, initialBasePos) {
     cartSlotIndex: -1,
     mesh,
     targetPos: new THREE.Vector3(initialBasePos.x, initialBasePos.y + BOX_SIZE.h / 2, initialBasePos.z),
-    targetQuat: new THREE.Quaternion(),
+    targetQuat: initQuat,
     snapInstant: true,
   };
 
   mesh.position.copy(box.targetPos);
+  mesh.quaternion.copy(initQuat);
   mesh.userData = {
     interactType: 'box',
     box,
@@ -422,8 +429,8 @@ function resetGame() {
   hudNotice.classList.add('hidden');
 
   state.cart = createCartEntity(dynamicRoot);
-  rackSlots.forEach(({ productId, basePos }) => {
-    createBoxEntity(productId, basePos);
+  rackSlots.forEach(({ productId, basePos, rotY }) => {
+    createBoxEntity(productId, basePos, rotY || 0);
   });
 
   playerObject.position.set(0.75, EYE_HEIGHT, -7.6);
@@ -467,6 +474,34 @@ function updateHUD() {
   }
 
   hudPushingBadge.classList.toggle('hidden', !state.pushingCart);
+
+  if (hudDeptList) {
+    const totals = {};
+    const stocked = {};
+    DEPARTMENT_ORDER.forEach((d) => {
+      totals[d] = 0;
+      stocked[d] = 0;
+    });
+    shelfZones.forEach((z) => {
+      const d = z.dept || PRODUCTS[z.productId]?.dept || 'grocery';
+      if (totals[d] === undefined) return;
+      z.slots.forEach((s) => {
+        totals[d] += 1;
+        if (s.occupied) stocked[d] += 1;
+      });
+    });
+
+    hudDeptList.innerHTML = DEPARTMENT_ORDER.map((d) => {
+      const dept = DEPARTMENTS[d];
+      const cur = stocked[d];
+      const tot = totals[d];
+      const doneCls = tot > 0 && cur >= tot ? ' done' : '';
+      return `<div class="hud-dept-row${doneCls}">`
+        + `<span class="hud-dept-name"><span class="hud-dept-dot" style="background:${dept.color}"></span>${dept.shortName}</span>`
+        + `<span class="hud-dept-count mono">${cur}/${tot}</span>`
+        + `</div>`;
+    }).join('');
+  }
 }
 
 /* =========================================================
@@ -522,7 +557,7 @@ function evaluateTarget() {
   });
   if (state.cart) candidates.push(state.cart.hitMesh);
   shelfZones.forEach((z) => candidates.push(z.hitMesh));
-  if (recycleHitMesh) candidates.push(recycleHitMesh);
+  recycleHitMeshes.forEach((m) => candidates.push(m));
 
   const hits = raycaster.intersectObjects(candidates, false);
   let promptText = '';
@@ -554,6 +589,15 @@ function evaluateTarget() {
         state.targetInfo = { type: 'cart' };
         promptText = '[E] 台車を押す';
         applyHighlight(state.cart.deck);
+      } else if (ud.interactType === 'shelf') {
+        const zone = ud.zone;
+        const prod = PRODUCTS[zone.productId];
+        const dept = DEPARTMENTS[prod.dept] || DEPARTMENTS.grocery;
+        const emptyCount = zone.slots.filter((s) => !s.occupied).length;
+        promptText = emptyCount > 0
+          ? `${prod.shortName} (空き ${emptyCount}) — ${dept.backyardName}から補充`
+          : `${prod.shortName}区画は補充済み`;
+        applyHighlight(zone.popMesh);
       }
     } else {
       const held = state.holdingBox;
@@ -567,9 +611,10 @@ function evaluateTarget() {
         const prod = PRODUCTS[zone.productId];
         state.targetInfo = { type: 'shelf', zone };
         if (held.isEmpty) {
-          promptText = '空箱はバックヤードの回収ボックスへ';
+          promptText = '空箱はバックヤードの回収カゴへ';
         } else if (zone.productId !== held.productId) {
-          promptText = `[左クリック] ${prod.name}区画（別商品）`;
+          const heldProd = PRODUCTS[held.productId];
+          promptText = `${prod.shortName}区画（保持中：${heldProd.shortName}）`;
         } else {
           const emptyCount = zone.slots.filter((s) => !s.occupied).length;
           promptText = emptyCount > 0
@@ -1125,7 +1170,7 @@ const worldRefs = buildSupermarketWorld({
   rackSlots,
   autoDoors,
 });
-recycleHitMesh = worldRefs.recycleHitMesh;
+recycleHitMeshes = worldRefs.recycleHitMeshes || [];
 
 resetGame();
 

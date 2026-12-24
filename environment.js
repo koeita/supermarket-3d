@@ -36,103 +36,357 @@ export const BOX_SIZE = { w: 0.44, h: 0.28, d: 0.36 };
 export const FLAT_BOX_H = 0.065;
 
 const productLabelTextures = {};
+const productLabelMats = {};
 for (const key of Object.keys(PRODUCTS)) {
   productLabelTextures[key] = makeProductLabelTexture(PRODUCTS[key]);
+  productLabelMats[key] = new THREE.MeshStandardMaterial({
+    map: productLabelTextures[key],
+    roughness: 0.4,
+    metalness: 0.05,
+  });
+}
+
+// 共通キャッシュ（24商品×大量陳列でも高FPSを維持）
+const sharedGeos = {
+  petLower: new THREE.BoxGeometry(0.066, 0.155, 0.066),
+  petLabel: new THREE.BoxGeometry(0.0685, 0.088, 0.0685),
+  petShoulder: new THREE.CylinderGeometry(0.016, 0.036, 0.045, 10),
+  petCap: new THREE.CylinderGeometry(0.0175, 0.0175, 0.022, 10),
+  petLargeBody: new THREE.BoxGeometry(0.095, 0.21, 0.095),
+  petLargeLabel: new THREE.BoxGeometry(0.098, 0.095, 0.098),
+  petLargeShoulder: new THREE.CylinderGeometry(0.02, 0.048, 0.052, 10),
+  bagBody: new THREE.BoxGeometry(0.155, 0.21, 0.066),
+  bagSeal: new THREE.BoxGeometry(0.16, 0.016, 0.012),
+  cupBody: new THREE.CylinderGeometry(0.055, 0.041, 0.125, 12),
+  cupRim: new THREE.CylinderGeometry(0.058, 0.057, 0.012, 12),
+  cupLid: new THREE.CylinderGeometry(0.056, 0.056, 0.005, 12),
+  flatBox: new THREE.BoxGeometry(0.165, 0.105, 0.045),
+  tallBox: new THREE.BoxGeometry(0.15, 0.22, 0.072),
+  canBody: new THREE.CylinderGeometry(0.036, 0.036, 0.125, 12),
+  canTop: new THREE.CylinderGeometry(0.034, 0.034, 0.008, 12),
+  tissueBox: new THREE.BoxGeometry(0.22, 0.12, 0.115),
+  tissueSlot: new THREE.BoxGeometry(0.12, 0.006, 0.03),
+  vegBag: new THREE.BoxGeometry(0.18, 0.22, 0.065),
+  sphereVeg: new THREE.SphereGeometry(0.095, 12, 10),
+  fruitRed: new THREE.SphereGeometry(0.062, 10, 8),
+  fruitOrange: new THREE.SphereGeometry(0.052, 10, 8),
+  stem: new THREE.CylinderGeometry(0.006, 0.008, 0.03, 6),
+  trayBase: new THREE.BoxGeometry(0.24, 0.03, 0.18),
+  trayContent: new THREE.BoxGeometry(0.2, 0.024, 0.14),
+  trayWrap: new THREE.BoxGeometry(0.244, 0.038, 0.184),
+  deliBase: new THREE.BoxGeometry(0.21, 0.038, 0.16),
+  deliLid: new THREE.BoxGeometry(0.205, 0.045, 0.155),
+  bentoBase: new THREE.BoxGeometry(0.24, 0.045, 0.18),
+  bentoCell: new THREE.BoxGeometry(0.095, 0.022, 0.14),
+  breadLoaf: new THREE.SphereGeometry(0.088, 10, 8),
+  cartonBody: new THREE.BoxGeometry(0.076, 0.195, 0.076),
+  cartonRoof: new THREE.ConeGeometry(0.054, 0.042, 4),
+  tubBody: new THREE.CylinderGeometry(0.056, 0.048, 0.105, 12),
+  tubLid: new THREE.CylinderGeometry(0.059, 0.059, 0.014, 12),
+  freezerBag: new THREE.BoxGeometry(0.24, 0.052, 0.18),
+  iceCup: new THREE.CylinderGeometry(0.052, 0.044, 0.072, 12),
+  iceLid: new THREE.CylinderGeometry(0.055, 0.055, 0.014, 12),
+};
+
+const sharedMats = {
+  teaLiquid: new THREE.MeshStandardMaterial({ color: '#3c7a38', roughness: 0.16, metalness: 0.05 }),
+  teaCap: new THREE.MeshStandardMaterial({ color: '#196632', roughness: 0.35 }),
+  waterLiquid: new THREE.MeshStandardMaterial({ color: '#bae6fd', roughness: 0.1, metalness: 0.08, transparent: true, opacity: 0.85 }),
+  waterCap: new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.35 }),
+  lidCream: new THREE.MeshStandardMaterial({ color: '#f5efe2', roughness: 0.38 }),
+  rimRed: new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.42 }),
+  aluSilver: new THREE.MeshStandardMaterial({ color: '#dce2e8', roughness: 0.25, metalness: 0.8 }),
+  whiteSoft: new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.6 }),
+  blackTray: new THREE.MeshStandardMaterial({ color: '#1e242b', roughness: 0.48 }),
+  whiteTray: new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.42 }),
+  wrapClear: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.24 }),
+  cabbageGreen: new THREE.MeshStandardMaterial({ color: '#4ade80', roughness: 0.62 }),
+  appleRed: new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.35 }),
+  orangeCol: new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.55 }),
+  stemBrown: new THREE.MeshStandardMaterial({ color: '#6b4226', roughness: 0.8 }),
+  fishSalmon: new THREE.MeshStandardMaterial({ color: '#fb923c', roughness: 0.32 }),
+  fishTuna: new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.32 }),
+  porkPink: new THREE.MeshStandardMaterial({ color: '#fda4af', roughness: 0.42 }),
+  beefRed: new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.38 }),
+  karaageCol: new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.65 }),
+  riceWhite: new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.55 }),
+  breadCol: new THREE.MeshStandardMaterial({ color: '#d48a3c', roughness: 0.68 }),
+  milkWhite: new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.36 }),
+  icePink: new THREE.MeshStandardMaterial({ color: '#f472b6', roughness: 0.35 }),
+};
+
+const darkColorMats = {};
+function getDarkMat(hex) {
+  if (!darkColorMats[hex]) {
+    darkColorMats[hex] = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.38, metalness: 0.12 });
+  }
+  return darkColorMats[hex];
 }
 
 /* =========================================================
- * 商品単体メッシュ生成（日本のスーパー実在風ディテール）
+ * 商品単体メッシュ生成（全5部門・24商品対応）
  * ========================================================= */
 export function createProductMesh(productId) {
-  const prod = PRODUCTS[productId];
+  const prod = PRODUCTS[productId] || PRODUCTS.greentea;
+  const labelMat = productLabelMats[prod.id] || productLabelMats.greentea;
+  const sideMat = getDarkMat(prod.color);
   const group = new THREE.Group();
 
-  if (productId === 'greentea') {
-    const liquidMat = new THREE.MeshStandardMaterial({
-      color: '#3c7a38',
-      roughness: 0.16,
-      metalness: 0.05,
-    });
-    const labelMat = new THREE.MeshStandardMaterial({
-      map: productLabelTextures.greentea,
-      roughness: 0.38,
-      metalness: 0.04,
-    });
-    const capMat = new THREE.MeshStandardMaterial({
-      color: '#196632',
-      roughness: 0.35,
-    });
-
-    const lower = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.155, 0.066), liquidMat);
-    lower.position.y = 0.078;
-    lower.castShadow = true;
-    group.add(lower);
-
-    const labelWrap = new THREE.Mesh(new THREE.BoxGeometry(0.0685, 0.088, 0.0685), labelMat);
-    labelWrap.position.y = 0.09;
-    group.add(labelWrap);
-
-    const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.036, 0.045, 12), liquidMat);
-    shoulder.position.y = 0.178;
-    group.add(shoulder);
-
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.008, 12), capMat);
-    ring.position.y = 0.203;
-    group.add(ring);
-
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0175, 0.0175, 0.018, 12), capMat);
-    cap.position.y = 0.214;
-    group.add(cap);
-  } else if (productId === 'chips') {
-    const bagMat = new THREE.MeshStandardMaterial({
-      map: productLabelTextures.chips,
-      roughness: 0.34,
-      metalness: 0.16,
-    });
-    const sealMat = new THREE.MeshStandardMaterial({
-      color: prod.darkColor,
-      roughness: 0.32,
-      metalness: 0.22,
-    });
-
-    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.21, 0.066), bagMat);
-    bag.position.y = 0.115;
-    bag.castShadow = true;
-    group.add(bag);
-
-    const topSeal = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.018, 0.012), sealMat);
-    topSeal.position.y = 0.228;
-    group.add(topSeal);
-
-    const botSeal = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.014, 0.012), sealMat);
-    botSeal.position.y = 0.008;
-    group.add(botSeal);
-  } else {
-    const cupMat = new THREE.MeshStandardMaterial({
-      map: productLabelTextures.noodle,
-      roughness: 0.48,
-    });
-    const lidMat = new THREE.MeshStandardMaterial({
-      color: '#f5efe2',
-      roughness: 0.38,
-    });
-    const rimMat = new THREE.MeshStandardMaterial({
-      color: '#b91c1c',
-      roughness: 0.42,
-    });
-
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.041, 0.125, 16), cupMat);
-    cup.position.y = 0.0625;
-    cup.castShadow = true;
-    group.add(cup);
-
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.057, 0.012, 16), rimMat);
-    rim.position.y = 0.123;
-    group.add(rim);
-
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.005, 16), lidMat);
-    lid.position.y = 0.131;
-    group.add(lid);
+  switch (prod.shape) {
+    case 'pet': {
+      const lower = new THREE.Mesh(sharedGeos.petLower, sharedMats.teaLiquid);
+      lower.position.y = 0.078;
+      lower.castShadow = true;
+      group.add(lower);
+      const wrap = new THREE.Mesh(sharedGeos.petLabel, labelMat);
+      wrap.position.y = 0.09;
+      group.add(wrap);
+      const shoulder = new THREE.Mesh(sharedGeos.petShoulder, sharedMats.teaLiquid);
+      shoulder.position.y = 0.178;
+      group.add(shoulder);
+      const cap = new THREE.Mesh(sharedGeos.petCap, sharedMats.teaCap);
+      cap.position.y = 0.212;
+      group.add(cap);
+      break;
+    }
+    case 'pet_large': {
+      const body = new THREE.Mesh(sharedGeos.petLargeBody, sharedMats.waterLiquid);
+      body.position.y = 0.105;
+      body.castShadow = true;
+      group.add(body);
+      const wrap = new THREE.Mesh(sharedGeos.petLargeLabel, labelMat);
+      wrap.position.y = 0.11;
+      group.add(wrap);
+      const shoulder = new THREE.Mesh(sharedGeos.petLargeShoulder, sharedMats.waterLiquid);
+      shoulder.position.y = 0.236;
+      group.add(shoulder);
+      const cap = new THREE.Mesh(sharedGeos.petCap, sharedMats.waterCap);
+      cap.position.y = 0.272;
+      group.add(cap);
+      break;
+    }
+    case 'bag': {
+      const sealMat = getDarkMat(prod.darkColor);
+      const bag = new THREE.Mesh(sharedGeos.bagBody, labelMat);
+      bag.position.y = 0.115;
+      bag.castShadow = true;
+      group.add(bag);
+      const topSeal = new THREE.Mesh(sharedGeos.bagSeal, sealMat);
+      topSeal.position.y = 0.228;
+      group.add(topSeal);
+      const botSeal = new THREE.Mesh(sharedGeos.bagSeal, sealMat);
+      botSeal.position.y = 0.008;
+      group.add(botSeal);
+      break;
+    }
+    case 'cup': {
+      const cup = new THREE.Mesh(sharedGeos.cupBody, labelMat);
+      cup.position.y = 0.0625;
+      cup.castShadow = true;
+      group.add(cup);
+      const rim = new THREE.Mesh(sharedGeos.cupRim, sharedMats.rimRed);
+      rim.position.y = 0.123;
+      group.add(rim);
+      const lid = new THREE.Mesh(sharedGeos.cupLid, sharedMats.lidCream);
+      lid.position.y = 0.131;
+      group.add(lid);
+      break;
+    }
+    case 'flatbox': {
+      const box = new THREE.Mesh(sharedGeos.flatBox, [sideMat, sideMat, sideMat, sideMat, labelMat, labelMat]);
+      box.position.y = 0.053;
+      box.castShadow = true;
+      group.add(box);
+      break;
+    }
+    case 'tallbox': {
+      const box = new THREE.Mesh(sharedGeos.tallBox, [sideMat, sideMat, sideMat, sideMat, labelMat, labelMat]);
+      box.position.y = 0.11;
+      box.castShadow = true;
+      group.add(box);
+      break;
+    }
+    case 'can': {
+      const can = new THREE.Mesh(sharedGeos.canBody, labelMat);
+      can.position.y = 0.0625;
+      can.castShadow = true;
+      group.add(can);
+      const top = new THREE.Mesh(sharedGeos.canTop, sharedMats.aluSilver);
+      top.position.y = 0.127;
+      group.add(top);
+      break;
+    }
+    case 'tissue': {
+      const box = new THREE.Mesh(sharedGeos.tissueBox, [sideMat, sideMat, labelMat, sideMat, labelMat, labelMat]);
+      box.position.y = 0.06;
+      box.castShadow = true;
+      group.add(box);
+      const slot = new THREE.Mesh(sharedGeos.tissueSlot, sharedMats.whiteSoft);
+      slot.position.y = 0.122;
+      group.add(slot);
+      break;
+    }
+    case 'vegbag': {
+      const bag = new THREE.Mesh(sharedGeos.vegBag, [sideMat, sideMat, sideMat, sideMat, labelMat, labelMat]);
+      bag.position.y = 0.11;
+      bag.castShadow = true;
+      group.add(bag);
+      break;
+    }
+    case 'sphere_veg': {
+      const cab = new THREE.Mesh(sharedGeos.sphereVeg, sharedMats.cabbageGreen);
+      cab.scale.set(1.05, 0.88, 1.05);
+      cab.position.y = 0.084;
+      cab.castShadow = true;
+      group.add(cab);
+      break;
+    }
+    case 'fruit_red': {
+      const ap = new THREE.Mesh(sharedGeos.fruitRed, sharedMats.appleRed);
+      ap.position.y = 0.062;
+      ap.castShadow = true;
+      group.add(ap);
+      const stem = new THREE.Mesh(sharedGeos.stem, sharedMats.stemBrown);
+      stem.position.y = 0.128;
+      group.add(stem);
+      break;
+    }
+    case 'fruit_orange': {
+      [-0.048, 0.048].forEach((ox) => {
+        const or = new THREE.Mesh(sharedGeos.fruitOrange, sharedMats.orangeCol);
+        or.scale.set(1.05, 0.85, 1.05);
+        or.position.set(ox, 0.044, 0);
+        or.castShadow = true;
+        group.add(or);
+      });
+      break;
+    }
+    case 'tray_fish': {
+      const tray = new THREE.Mesh(sharedGeos.trayBase, sharedMats.blackTray);
+      tray.position.y = 0.015;
+      tray.castShadow = true;
+      group.add(tray);
+      const s1 = new THREE.Mesh(sharedGeos.trayContent, sharedMats.fishSalmon);
+      s1.scale.set(0.45, 1, 0.85);
+      s1.position.set(-0.048, 0.036, 0);
+      group.add(s1);
+      const s2 = new THREE.Mesh(sharedGeos.trayContent, sharedMats.fishTuna);
+      s2.scale.set(0.45, 1, 0.85);
+      s2.position.set(0.048, 0.036, 0);
+      group.add(s2);
+      const wrap = new THREE.Mesh(sharedGeos.trayWrap, sharedMats.wrapClear);
+      wrap.position.y = 0.025;
+      group.add(wrap);
+      break;
+    }
+    case 'tray_meat': {
+      const tray = new THREE.Mesh(sharedGeos.trayBase, sharedMats.whiteTray);
+      tray.position.y = 0.015;
+      tray.castShadow = true;
+      group.add(tray);
+      const meat = new THREE.Mesh(sharedGeos.trayContent, sharedMats.porkPink);
+      meat.position.y = 0.036;
+      group.add(meat);
+      const wrap = new THREE.Mesh(sharedGeos.trayWrap, sharedMats.wrapClear);
+      wrap.position.y = 0.025;
+      group.add(wrap);
+      break;
+    }
+    case 'tray_beef': {
+      const tray = new THREE.Mesh(sharedGeos.trayBase, sharedMats.blackTray);
+      tray.position.y = 0.015;
+      tray.castShadow = true;
+      group.add(tray);
+      const meat = new THREE.Mesh(sharedGeos.trayContent, sharedMats.beefRed);
+      meat.position.y = 0.036;
+      group.add(meat);
+      const wrap = new THREE.Mesh(sharedGeos.trayWrap, sharedMats.wrapClear);
+      wrap.position.y = 0.025;
+      group.add(wrap);
+      break;
+    }
+    case 'deli_pack': {
+      const base = new THREE.Mesh(sharedGeos.deliBase, sharedMats.blackTray);
+      base.position.y = 0.019;
+      base.castShadow = true;
+      group.add(base);
+      const food = new THREE.Mesh(sharedGeos.trayContent, sharedMats.karaageCol);
+      food.scale.set(0.85, 1.4, 0.85);
+      food.position.y = 0.046;
+      group.add(food);
+      const lid = new THREE.Mesh(sharedGeos.deliLid, sharedMats.wrapClear);
+      lid.position.y = 0.056;
+      group.add(lid);
+      break;
+    }
+    case 'bento': {
+      const base = new THREE.Mesh(sharedGeos.bentoBase, sharedMats.blackTray);
+      base.position.y = 0.0225;
+      base.castShadow = true;
+      group.add(base);
+      const rice = new THREE.Mesh(sharedGeos.bentoCell, sharedMats.riceWhite);
+      rice.position.set(-0.055, 0.048, 0);
+      group.add(rice);
+      const okazu = new THREE.Mesh(sharedGeos.bentoCell, sharedMats.karaageCol);
+      okazu.position.set(0.055, 0.048, 0);
+      group.add(okazu);
+      const lid = new THREE.Mesh(sharedGeos.trayWrap, sharedMats.wrapClear);
+      lid.position.y = 0.044;
+      group.add(lid);
+      break;
+    }
+    case 'bread': {
+      const loaf = new THREE.Mesh(sharedGeos.breadLoaf, sharedMats.breadCol);
+      loaf.scale.set(1.3, 0.72, 0.92);
+      loaf.position.y = 0.062;
+      loaf.castShadow = true;
+      group.add(loaf);
+      break;
+    }
+    case 'carton': {
+      const body = new THREE.Mesh(sharedGeos.cartonBody, [labelMat, labelMat, sharedMats.milkWhite, sharedMats.milkWhite, labelMat, labelMat]);
+      body.position.y = 0.0975;
+      body.castShadow = true;
+      group.add(body);
+      const roof = new THREE.Mesh(sharedGeos.cartonRoof, sharedMats.milkWhite);
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 0.216;
+      group.add(roof);
+      break;
+    }
+    case 'tub': {
+      const tub = new THREE.Mesh(sharedGeos.tubBody, labelMat);
+      tub.position.y = 0.0525;
+      tub.castShadow = true;
+      group.add(tub);
+      const lid = new THREE.Mesh(sharedGeos.tubLid, sideMat);
+      lid.position.y = 0.11;
+      group.add(lid);
+      break;
+    }
+    case 'freezer_bag': {
+      const bag = new THREE.Mesh(sharedGeos.freezerBag, [sideMat, sideMat, labelMat, sideMat, sideMat, sideMat]);
+      bag.position.y = 0.026;
+      bag.castShadow = true;
+      group.add(bag);
+      break;
+    }
+    case 'ice_cup': {
+      const cup = new THREE.Mesh(sharedGeos.iceCup, labelMat);
+      cup.position.y = 0.036;
+      cup.castShadow = true;
+      group.add(cup);
+      const lid = new THREE.Mesh(sharedGeos.iceLid, sharedMats.icePink);
+      lid.position.y = 0.078;
+      group.add(lid);
+      break;
+    }
+    default: {
+      const box = new THREE.Mesh(sharedGeos.tallBox, labelMat);
+      box.position.y = 0.11;
+      box.castShadow = true;
+      group.add(box);
+    }
   }
 
   return group;
@@ -838,29 +1092,72 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
     backTitle: '日配・冷凍 売り場口', backSub: '要冷蔵・素早く陳列', accent: '#0369a1',
   });
 
-  /* ---- 5. 独立7部門の構築 ---- */
-  // 部門1: 鮮魚・精肉部門（左奥独立ブース）
-  buildMeatSeafoodZone(scene, addObstacle);
-  // 部門2: お惣菜・ベーカリー部門（右奥独立ブース）
-  buildDeliBakeryZone(scene, addObstacle);
-  // 部門3: 日配・乳製品・冷凍食品部門（右サイド独立ゾーン）
-  buildDairyFrozenZone(scene, addObstacle);
-  // 部門4: 青果部門（左サイド独立ゾーン）
-  buildProduceZone(scene, addObstacle);
-  // 部門5: グロッサリー部門（中央独立ゾーン・4列ゴンドラ・プレイヤブル品出し3区画）
+  /* ---- 5. 独立7部門の構築（全5部門24商品すべて品出し対象） ---- */
+  // 部門1: 鮮魚・精肉部門（左奥独立ブース：お刺身・豚肉・牛肉）
+  buildMeatSeafoodZone(scene, addObstacle, shelfZones);
+  // 部門2: お惣菜・ベーカリー部門（右奥独立ブース：唐揚げ・お弁当・焼きたてパン）
+  buildDeliBakeryZone(scene, addObstacle, shelfZones);
+  // 部門3: 日配・乳製品・冷凍食品部門（右サイド独立ゾーン：牛乳・ヨーグルト・冷凍ギョーザ・アイス）
+  buildDairyFrozenZone(scene, addObstacle, shelfZones);
+  // 部門4: 青果部門（左サイド独立ゾーン：葉物野菜・キャベツ・りんご・みかん）
+  buildProduceZone(scene, addObstacle, shelfZones);
+  // 部門5: グロッサリー部門（中央独立ゾーン：4列両面ゴンドラ全10商品）
   buildGroceryZone(scene, addObstacle, shelfZones);
   // 部門6: お会計・サービスエリア（5レーンレジ・サッカー台3台・サービスカウンター）
   buildCheckoutServiceZone(scene, addObstacle);
   // 部門7: お客様用 出入口・風除室・前面ガラスファサード・店外駐車場
   buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors);
 
-  /* ---- 6. 部門別バックヤード設備（全5部門） ---- */
+  /* ---- 6. 部門別バックヤード設備（全5部門在庫ラック＆空箱回収カゴ×3） ---- */
+  const recycleHitMeshes = [];
   buildBackyardRack(scene, addObstacle, rackSlots);
-  recycleHitMesh = buildRecycleCage(scene, addObstacle);
+  recycleHitMeshes.push(buildRecycleCage(scene, addObstacle, 4.1, -8.8, 'west'));
   buildBackyardProps(scene, addObstacle);
-  buildDepartmentBackyards(scene, addObstacle);
+  buildDepartmentBackyards(scene, addObstacle, rackSlots, recycleHitMeshes);
 
-  return { recycleHitMesh };
+  return { recycleHitMeshes, recycleHitMesh: recycleHitMeshes[0] };
+}
+
+/* =========================================================
+ * 共通ヘルパー：品出し対象区画の登録（全部門什器共通）
+ * ========================================================= */
+const sharedSlotMarkerGeo = new THREE.RingGeometry(0.085, 0.125, 4);
+sharedSlotMarkerGeo.rotateZ(Math.PI / 4);
+
+function registerCustomShelfZone({ scene, shelfZones, productId, popMesh, hitBox, slotList }) {
+  const prod = PRODUCTS[productId];
+  const slots = slotList.map(({ x, y, z, rotY = 0 }) => {
+    const markerMat = new THREE.MeshBasicMaterial({
+      color: prod.color,
+      transparent: true,
+      opacity: 0.42,
+      side: THREE.DoubleSide,
+    });
+    const marker = new THREE.Mesh(sharedSlotMarkerGeo, markerMat);
+    marker.rotation.x = -Math.PI / 2;
+    marker.position.set(x, y + 0.008, z);
+    scene.add(marker);
+
+    return {
+      pos: new THREE.Vector3(x, y, z),
+      rotY,
+      occupied: false,
+      mesh: null,
+      marker,
+    };
+  });
+
+  const hitMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(hitBox.w, hitBox.h, hitBox.d),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  hitMesh.position.set(hitBox.x, hitBox.y, hitBox.z);
+  scene.add(hitMesh);
+
+  const zone = { productId, dept: prod.dept, slots, popMesh, hitMesh };
+  hitMesh.userData = { interactType: 'shelf', zone, highlightTarget: popMesh };
+  shelfZones.push(zone);
+  return zone;
 }
 
 /* =========================================================
@@ -925,8 +1222,9 @@ function addZoneGateSign(scene, { x, y, z, width, height = 0.68, rotY = 0, jpTit
 
 /* =========================================================
  * 部門1：鮮魚・精肉部門（左奥独立ブース X:-15..-4.8, Z:-6.0..+0.6）
+ * 品出し対象：fish(お刺身), pork(国産豚肉), beef(国産牛肉)
  * ========================================================= */
-function buildMeatSeafoodZone(scene, addObstacle) {
+function buildMeatSeafoodZone(scene, addObstacle, shelfZones) {
   const partMat = new THREE.MeshStandardMaterial({ color: '#e2ecf2', roughness: 0.6 });
   const glassMat = new THREE.MeshStandardMaterial({
     color: '#d8f0ff',
@@ -991,22 +1289,60 @@ function buildMeatSeafoodZone(scene, addObstacle) {
   wGuard.position.set(0, 1.0, 0.44);
   wallCase.add(wGuard);
 
-  // 鮮魚トレイ（青・銀・白）と精肉トレイ（赤・ピンク・白）
-  const fishMats = ['#bae6fd', '#7dd3fc', '#f8fafc', '#fb923c'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.3 }));
-  const meatMats = ['#fca5a5', '#f87171', '#ef4444', '#fecaca'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.35 }));
-  const trayGeo = new THREE.BoxGeometry(0.3, 0.055, 0.24);
-  for (let i = 0; i < 18; i++) {
-    const tx = -wallCaseW / 2 + 0.34 + (i / 17) * (wallCaseW - 0.68);
-    const mats = i < 9 ? fishMats : meatMats;
-    [-0.16, 0.16].forEach((tz, rIdx) => {
-      const tray = new THREE.Mesh(trayGeo, mats[(i + rIdx) % mats.length]);
-      tray.position.set(tx, 0.92, tz);
-      wallCase.add(tray);
-    });
+  // 奥列に既存陳列、手前列に補充空きスロット（左半分:fish 4個 / 右半分:pork 4個）
+  const fishProd = PRODUCTS.fish;
+  const porkProd = PRODUCTS.pork;
+  const beefProd = PRODUCTS.beef;
+
+  // 奥列の既存パック陳列（各7個）
+  for (let i = 0; i < 7; i++) {
+    const fx = -3.35 + (i / 6) * 2.95;
+    const fItem = createProductMesh('fish');
+    fItem.position.set(fx, 0.895, -0.2);
+    wallCase.add(fItem);
+
+    const px = 0.4 + (i / 6) * 2.95;
+    const pItem = createProductMesh('pork');
+    pItem.position.set(px, 0.895, -0.2);
+    wallCase.add(pItem);
   }
+
+  // 奥壁ケースのPOPサイン（鮮魚 / 精肉）
+  const fishPop = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 0.32, 0.04),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(fishProd.fullName, `本体 ${fishProd.priceEx}円`, fishProd.color, '#ffffff'), roughness: 0.4 })
+  );
+  fishPop.position.set(-1.8, 1.32, -0.4);
+  wallCase.add(fishPop);
+
+  const porkPop = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 0.32, 0.04),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(porkProd.fullName, `本体 ${porkProd.priceEx}円`, porkProd.color, '#ffffff'), roughness: 0.4 })
+  );
+  porkPop.position.set(1.8, 1.32, -0.4);
+  wallCase.add(porkPop);
+
+  registerCustomShelfZone({
+    scene,
+    shelfZones,
+    productId: 'fish',
+    popMesh: fishPop,
+    hitBox: { x: -12.6, y: 0.95, z: -5.3, w: 3.4, h: 1.1, d: 1.05 },
+    slotList: [-13.7, -12.95, -12.2, -11.45].map((sx) => ({ x: sx, y: 0.895, z: -5.12, rotY: 0 })),
+  });
+
+  registerCustomShelfZone({
+    scene,
+    shelfZones,
+    productId: 'pork',
+    popMesh: porkPop,
+    hitBox: { x: -9.0, y: 0.95, z: -5.3, w: 3.4, h: 1.1, d: 1.05 },
+    slotList: [-10.15, -9.4, -8.65, -7.9].map((sx) => ({ x: sx, y: 0.895, z: -5.12, rotY: 0 })),
+  });
+
   addObstacle(-14.45, -7.15, -5.88, -4.8);
 
-  // ブース中央のアイランド冷蔵ケース（X:-9.8, Z:-2.4, 幅4.0m × 奥行1.3m）
+  // ブース中央のアイランド冷蔵ケース（X:-9.8, Z:-2.4, 幅4.0m × 奥行1.3m：国産牛肉）
   const island = new THREE.Group();
   island.position.set(-9.8, 0, -2.4);
   scene.add(island);
@@ -1021,36 +1357,46 @@ function buildMeatSeafoodZone(scene, addObstacle) {
   iDeck.position.y = 0.84;
   island.add(iDeck);
 
-  // ガラス周囲ガード
   [-0.62, 0.62].forEach((gz) => {
     const gPane = new THREE.Mesh(new THREE.BoxGeometry(3.92, 0.22, 0.03), glassMat);
     gPane.position.set(0, 0.96, gz);
     island.add(gPane);
   });
 
-  // 中央POPスタンド
   const iPop = new THREE.Mesh(
     new THREE.BoxGeometry(1.4, 0.34, 0.04),
-    new THREE.MeshStandardMaterial({ map: makeSpotterPopTexture('本日特売 国産牛', '398', '#b91c1c'), roughness: 0.4 })
+    new THREE.MeshStandardMaterial({ map: makeSpotterPopTexture('本日特売 国産牛', beefProd.priceEx, beefProd.color), roughness: 0.4 })
   );
   iPop.position.set(0, 1.35, 0);
   island.add(iPop);
 
-  for (let i = 0; i < 10; i++) {
-    const tx = -1.68 + (i / 9) * 3.36;
-    [-0.32, 0, 0.32].forEach((tz, idx) => {
-      const tray = new THREE.Mesh(trayGeo, meatMats[(i + idx) % meatMats.length]);
-      tray.position.set(tx, 0.9, tz);
-      island.add(tray);
+  // 奥側・中央列は既存陳列、手前列（Z=-2.05付近）に空き4スロット
+  for (let i = 0; i < 8; i++) {
+    const tx = -1.58 + (i / 7) * 3.16;
+    [-0.36, 0].forEach((tz) => {
+      const bItem = createProductMesh('beef');
+      bItem.position.set(tx, 0.875, tz);
+      island.add(bItem);
     });
   }
+
+  registerCustomShelfZone({
+    scene,
+    shelfZones,
+    productId: 'beef',
+    popMesh: iPop,
+    hitBox: { x: -9.8, y: 0.95, z: -2.4, w: 4.05, h: 1.15, d: 1.35 },
+    slotList: [-11.0, -10.2, -9.4, -8.6].map((sx) => ({ x: sx, y: 0.875, z: -2.04, rotY: 0 })),
+  });
+
   addObstacle(-11.86, -7.74, -3.1, -1.7);
 }
 
 /* =========================================================
  * 部門2：お惣菜・ベーカリー部門（右奥独立ブース X:+4.8..+15, Z:-6.0..+0.6）
+ * 品出し対象：fried(唐揚げ惣菜), bento(手作り弁当), bread(焼きたてパン)
  * ========================================================= */
-function buildDeliBakeryZone(scene, addObstacle) {
+function buildDeliBakeryZone(scene, addObstacle, shelfZones) {
   const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodPanelTexture('#8c5a32', '#69401f'), roughness: 0.65 });
   const warmGlass = new THREE.MeshStandardMaterial({
     color: '#fff3d6',
@@ -1113,19 +1459,36 @@ function buildDeliBakeryZone(scene, addObstacle) {
   sneezeGuard.position.set(0, 1.04, 0.4);
   wallCounter.add(sneezeGuard);
 
-  const deliMats = ['#d97706', '#f59e0b', '#b45309', '#fcd34d'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45 }));
-  const packGeo = new THREE.BoxGeometry(0.28, 0.08, 0.22);
-  for (let i = 0; i < 16; i++) {
-    const tx = -3.2 + (i / 15) * 6.4;
-    [-0.16, 0.16].forEach((tz, rIdx) => {
-      const pack = new THREE.Mesh(packGeo, deliMats[(i + rIdx) % deliMats.length]);
-      pack.position.set(tx, 0.93, tz);
-      wallCounter.add(pack);
-    });
+  // 奥壁ホットデリカ：既存陳列（奥列）＋空き4スロット（手前列）
+  const friedProd = PRODUCTS.fried;
+  const bentoProd = PRODUCTS.bento;
+  const breadProd = PRODUCTS.bread;
+
+  for (let i = 0; i < 12; i++) {
+    const tx = -3.1 + (i / 11) * 6.2;
+    const pack = createProductMesh('fried');
+    pack.position.set(tx, 0.895, -0.18);
+    wallCounter.add(pack);
   }
+
+  const friedPop = new THREE.Mesh(
+    new THREE.BoxGeometry(1.6, 0.34, 0.04),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(friedProd.fullName, `本体 ${friedProd.priceEx}円`, friedProd.color, '#ffffff'), roughness: 0.4 })
+  );
+  friedPop.position.set(0, 1.34, -0.38);
+  wallCounter.add(friedPop);
+
+  registerCustomShelfZone({
+    scene,
+    shelfZones,
+    productId: 'fried',
+    popMesh: friedPop,
+    hitBox: { x: 10.8, y: 0.96, z: -5.3, w: 7.2, h: 1.1, d: 1.05 },
+    slotList: [8.4, 10.0, 11.6, 13.2].map((sx) => ({ x: sx, y: 0.895, z: -5.12, rotY: 0 })),
+  });
   addObstacle(7.15, 14.45, -5.88, -4.8);
 
-  // 中央アイランド1：お弁当・揚げ物平台（X:+8.2, Z:-2.4, 幅3.0m × 奥行1.25m）
+  // 中央アイランド1：お弁当平台（X:+8.2, Z:-2.4：手作り弁当）
   const bentoTable = new THREE.Group();
   bentoTable.position.set(8.2, 0, -2.4);
   scene.add(bentoTable);
@@ -1142,23 +1505,29 @@ function buildDeliBakeryZone(scene, addObstacle) {
 
   const bPop = new THREE.Mesh(
     new THREE.BoxGeometry(1.15, 0.32, 0.04),
-    new THREE.MeshStandardMaterial({ map: makeSpotterPopTexture('手作り弁当', '498', '#c2410c'), roughness: 0.4 })
+    new THREE.MeshStandardMaterial({ map: makeSpotterPopTexture('手作り弁当', bentoProd.priceEx, bentoProd.color), roughness: 0.4 })
   );
   bPop.position.set(0, 1.28, 0);
   bentoTable.add(bPop);
 
-  const bentoMats = ['#1f2937', '#991b1b', '#d97706'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.42 }));
-  for (let i = 0; i < 8; i++) {
-    const bx = -1.2 + (i / 7) * 2.4;
-    [-0.28, 0.28].forEach((bz, idx) => {
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.2), bentoMats[(i + idx) % bentoMats.length]);
-      box.position.set(bx, 0.88, bz);
-      bentoTable.add(box);
-    });
+  for (let i = 0; i < 6; i++) {
+    const bx = -1.1 + (i / 5) * 2.2;
+    const box = createProductMesh('bento');
+    box.position.set(bx, 0.85, -0.3);
+    bentoTable.add(box);
   }
+
+  registerCustomShelfZone({
+    scene,
+    shelfZones,
+    productId: 'bento',
+    popMesh: bPop,
+    hitBox: { x: 8.2, y: 0.92, z: -2.4, w: 3.1, h: 1.1, d: 1.35 },
+    slotList: [7.15, 7.85, 8.55, 9.25].map((sx) => ({ x: sx, y: 0.85, z: -2.08, rotY: 0 })),
+  });
   addObstacle(6.65, 9.75, -3.08, -1.72);
 
-  // 中央アイランド2：ベーカリー木製パン台（X:+12.4, Z:-2.4, 幅2.2m × 奥行1.25m）
+  // 中央アイランド2：ベーカリー木製パン台（X:+12.4, Z:-2.4：焼きたてパン）
   const breadTable = new THREE.Group();
   breadTable.position.set(12.4, 0, -2.4);
   scene.add(breadTable);
@@ -1168,26 +1537,42 @@ function buildDeliBakeryZone(scene, addObstacle) {
   pBase.castShadow = true;
   breadTable.add(pBase);
 
+  const breadPop = new THREE.Mesh(
+    new THREE.BoxGeometry(1.1, 0.32, 0.04),
+    new THREE.MeshStandardMaterial({ map: makeSpotterPopTexture('焼きたてパン', breadProd.priceEx, breadProd.color), roughness: 0.4 })
+  );
+  breadPop.position.set(0, 1.3, 0);
+  breadTable.add(breadPop);
+
   const basketMat = new THREE.MeshStandardMaterial({ color: '#c49a6c', roughness: 0.8 });
-  const breadMat = new THREE.MeshStandardMaterial({ color: '#d48a3c', roughness: 0.7 });
   [-0.55, 0.55].forEach((px) => {
     const basket = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.14, 0.96), basketMat);
     basket.position.set(px, 0.87, 0);
     breadTable.add(basket);
-    for (let k = 0; k < 4; k++) {
-      const loaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), breadMat);
-      loaf.scale.set(1.25, 0.7, 0.9);
-      loaf.position.set(px - 0.18 + (k % 2) * 0.36, 0.98, -0.22 + Math.floor(k / 2) * 0.44);
+    // 奥側2個は既存パン、手前側2個（計4個）を補充スロットに
+    [-0.18, 0.18].forEach((dx) => {
+      const loaf = createProductMesh('bread');
+      loaf.position.set(px + dx, 0.945, -0.22);
       breadTable.add(loaf);
-    }
+    });
+  });
+
+  registerCustomShelfZone({
+    scene,
+    shelfZones,
+    productId: 'bread',
+    popMesh: breadPop,
+    hitBox: { x: 12.4, y: 0.95, z: -2.4, w: 2.3, h: 1.15, d: 1.35 },
+    slotList: [11.67, 12.03, 12.77, 13.13].map((sx) => ({ x: sx, y: 0.945, z: -2.18, rotY: 0 })),
   });
   addObstacle(11.25, 13.55, -3.08, -1.72);
 }
 
 /* =========================================================
  * 部門3：日配・乳製品・冷凍食品部門（右サイド独立ゾーン X:+7.4..+15, Z:+0.6..+12.0）
+ * 品出し対象：milk(牛乳), yogurt(ヨーグルト), gyoza(冷凍ギョーザ), icecream(バニラアイス)
  * ========================================================= */
-function buildDairyFrozenZone(scene, addObstacle) {
+function buildDairyFrozenZone(scene, addObstacle, shelfZones) {
   const partMat = new THREE.MeshStandardMaterial({ color: '#dce8f2', roughness: 0.55 });
   const glassMat = new THREE.MeshStandardMaterial({
     color: '#d8f0ff',
@@ -1264,6 +1649,7 @@ function buildDairyFrozenZone(scene, addObstacle) {
     ['#fee2e2', '#dc2626', '#ea580c'], // ハム・ベーコン・ちくわ
   ];
 
+  // 棚4段のうち下段・上段に既存商品、中段(sy=0.90)の手前列を品出しスロット（前半:milk 4個 / 後半:yogurt 4個）
   shelfYs.forEach((sy, rowIdx) => {
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(caseD - 0.12, 0.035, caseLen - 0.12), steelMat);
     shelf.position.set(0.02, sy, 0);
@@ -1273,34 +1659,70 @@ function buildDairyFrozenZone(scene, addObstacle) {
     subLed.position.set(-0.26, sy - 0.022, 0);
     g.add(subLed);
 
-    const mats = palette[rowIdx].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.34 }));
-    const itemH = rowIdx === 0 ? 0.22 : rowIdx === 1 ? 0.14 : 0.18;
-    const itemW = rowIdx === 1 ? 0.16 : 0.11;
-    const itemGeo = new THREE.BoxGeometry(0.12, itemH, itemW);
-
-    const cols = 28;
+    const cols = 16;
     for (let i = 0; i < cols; i++) {
-      const pz = -caseLen / 2 + 0.26 + (i / (cols - 1)) * (caseLen - 0.52);
-      const mat = mats[Math.floor(i / 5) % mats.length];
-      const item = new THREE.Mesh(itemGeo, mat);
-      item.position.set(-0.15, sy + 0.02 + itemH / 2, pz);
-      g.add(item);
-      const itemBack = new THREE.Mesh(itemGeo, mat);
-      itemBack.position.set(0.09, sy + 0.02 + itemH / 2, pz);
+      const pz = -caseLen / 2 + 0.3 + (i / (cols - 1)) * (caseLen - 0.6);
+      const pid = pz < 0 ? 'milk' : 'yogurt';
+      if (rowIdx !== 1) {
+        const item = createProductMesh(pid);
+        item.position.set(-0.16, sy + 0.02, pz);
+        item.rotation.y = -Math.PI / 2;
+        g.add(item);
+      }
+      const itemBack = createProductMesh(pid);
+      itemBack.position.set(0.08, sy + 0.02, pz);
+      itemBack.rotation.y = -Math.PI / 2;
       g.add(itemBack);
     }
   });
+
+  // 冷蔵ケース上部サイン（前半:牛乳 / 後半:ヨーグルト）
+  const milkProd = PRODUCTS.milk;
+  const yogProd = PRODUCTS.yogurt;
+  const milkPop = new THREE.Mesh(
+    new THREE.BoxGeometry(0.04, 0.34, 2.2),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(milkProd.fullName, `本体 ${milkProd.priceEx}円`, milkProd.color, '#ffffff'), roughness: 0.4 })
+  );
+  milkPop.position.set(-0.32, caseH + 0.18, -2.0);
+  g.add(milkPop);
+
+  const yogPop = new THREE.Mesh(
+    new THREE.BoxGeometry(0.04, 0.34, 2.2),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(yogProd.fullName, `本体 ${yogProd.priceEx}円`, yogProd.color, '#ffffff'), roughness: 0.4 })
+  );
+  yogPop.position.set(-0.32, caseH + 0.18, 2.0);
+  g.add(yogPop);
+
+  registerCustomShelfZone({
+    scene,
+    shelfZones,
+    productId: 'milk',
+    popMesh: milkPop,
+    hitBox: { x: caseX - 0.08, y: 1.15, z: caseZ - 2.1, w: 0.95, h: 1.9, d: 4.0 },
+    slotList: [4.1, 4.9, 5.7, 6.5].map((sz) => ({ x: caseX - 0.16, y: shelfYs[1] + 0.022, z: sz, rotY: -Math.PI / 2 })),
+  });
+
+  registerCustomShelfZone({
+    scene,
+    shelfZones,
+    productId: 'yogurt',
+    popMesh: yogPop,
+    hitBox: { x: caseX - 0.08, y: 1.15, z: caseZ + 2.1, w: 0.95, h: 1.9, d: 4.0 },
+    slotList: [8.3, 9.1, 9.9, 10.7].map((sz) => ({ x: caseX - 0.16, y: shelfYs[1] + 0.022, z: sz, rotY: -Math.PI / 2 })),
+  });
+
   addObstacle(caseX - caseD / 2 - 0.04, caseX + caseD / 2 + 0.06, caseZ - caseLen / 2 - 0.04, caseZ + caseLen / 2 + 0.04);
 
-  // 中央アイランド：平型冷凍ショーケース × 2台（アイス・冷凍食品）
+  // 中央アイランド：平型冷凍ショーケース × 2台（冷凍ギョーザ / バニラアイス）
   const freezerConfigs = [
-    { z: 3.9, title: '冷凍食品・ギョーザ', price: '198', colors: ['#ef4444', '#f97316', '#3b82f6'] },
-    { z: 8.5, title: 'アイスクリーム特売', price: '108', colors: ['#f472b6', '#38bdf8', '#fde047'] },
+    { z: 3.9, productId: 'gyoza', title: '冷凍食品・ギョーザ' },
+    { z: 8.5, productId: 'icecream', title: 'アイスクリーム特売' },
   ];
   const fzBodyMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.4, metalness: 0.15 });
   const fzTrimMat = new THREE.MeshStandardMaterial({ color: '#0369a1', roughness: 0.45 });
 
   freezerConfigs.forEach((cfg) => {
+    const prod = PRODUCTS[cfg.productId];
     const fg = new THREE.Group();
     fg.position.set(10.6, 0, cfg.z);
     scene.add(fg);
@@ -1317,27 +1739,32 @@ function buildDairyFrozenZone(scene, addObstacle) {
     trim.position.y = 0.84;
     fg.add(trim);
 
-    // 冷凍庫内の商品パッケージ＋ガラス蓋
-    const mats = cfg.colors.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.35 }));
-    for (let iz = 0; iz < 6; iz++) {
-      for (let ix = 0; ix < 2; ix++) {
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.32), mats[(iz + ix) % mats.length]);
-        p.position.set(ix === 0 ? -0.32 : 0.32, 0.83, -1.02 + iz * 0.41);
-        fg.add(p);
-      }
+    // 東側列（+X）は既存陳列、西側列（-X）に4個の空きスロットを配置
+    for (let iz = 0; iz < 5; iz++) {
+      const p = createProductMesh(cfg.productId);
+      p.position.set(0.32, 0.845, -0.96 + iz * 0.48);
+      fg.add(p);
     }
 
-    const lid = new THREE.Mesh(new THREE.BoxGeometry(w - 0.14, 0.03, d - 0.14), glassMat);
-    lid.position.y = 0.9;
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(w - 0.14, 0.02, d - 0.14), glassMat);
+    lid.position.y = 0.94;
     fg.add(lid);
 
-    // 上部POPボード
     const pop = new THREE.Mesh(
       new THREE.BoxGeometry(0.04, 0.34, 0.72),
-      new THREE.MeshStandardMaterial({ map: makeSpotterPopTexture(cfg.title, cfg.price, '#0284c7'), roughness: 0.4 })
+      new THREE.MeshStandardMaterial({ map: makeSpotterPopTexture(cfg.title, prod.priceEx, prod.color), roughness: 0.4 })
     );
     pop.position.set(0, 1.38, 0);
     fg.add(pop);
+
+    registerCustomShelfZone({
+      scene,
+      shelfZones,
+      productId: cfg.productId,
+      popMesh: pop,
+      hitBox: { x: 10.6, y: 0.96, z: cfg.z, w: w + 0.15, h: 1.15, d: d + 0.12 },
+      slotList: [-0.9, -0.3, 0.3, 0.9].map((dz) => ({ x: 10.28, y: 0.85, z: cfg.z + dz, rotY: 0 })),
+    });
 
     addObstacle(10.6 - w / 2 - 0.05, 10.6 + w / 2 + 0.05, cfg.z - d / 2 - 0.05, cfg.z + d / 2 + 0.05);
   });
@@ -1345,8 +1772,9 @@ function buildDairyFrozenZone(scene, addObstacle) {
 
 /* =========================================================
  * 部門4：青果部門（左サイド独立ゾーン X:-15..-7.4, Z:+0.6..+12.0）
+ * 品出し対象：veg(新鮮葉物), cabbage(キャベツ), apple(りんご), orange(有田みかん)
  * ========================================================= */
-function buildProduceZone(scene, addObstacle) {
+function buildProduceZone(scene, addObstacle, shelfZones) {
   const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodPanelTexture('#9c6e42', '#7a522c'), roughness: 0.65 });
   const darkWoodMat = new THREE.MeshStandardMaterial({ map: makeWoodPanelTexture('#6b4728', '#4f331a'), roughness: 0.7 });
   const crateGreen = new THREE.MeshStandardMaterial({ color: '#1f5e3b', roughness: 0.55 });
@@ -1398,29 +1826,50 @@ function buildProduceZone(scene, addObstacle) {
   wCanopy.position.set(0, 2.05, 0);
   wallVeg.add(wCanopy);
 
-  const vegPalette = ['#22c55e', '#4ade80', '#ef4444', '#f97316', '#facc15', '#84cc16'];
-  const vegGeo = new THREE.BoxGeometry(0.32, 0.14, 0.48);
-  [0.78, 1.32].forEach((sy, rIdx) => {
-    for (let i = 0; i < 16; i++) {
-      const pz = -wLen / 2 + 0.4 + (i / 15) * (wLen - 0.8);
-      const vMat = new THREE.MeshStandardMaterial({ color: vegPalette[(i + rIdx * 2) % vegPalette.length], roughness: 0.6 });
-      const crate = new THREE.Mesh(vegGeo, vMat);
-      crate.position.set(0.04, sy, pz);
-      crate.rotation.z = -0.22;
-      wallVeg.add(crate);
-    }
+  // 左壁傾斜野菜ケース：上段は既存陳列、下段中央に空き4スロット（veg）
+  const vegProd = PRODUCTS.veg;
+  const vegShelfBottom = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, wLen - 0.16), woodMat);
+  vegShelfBottom.position.set(0.02, 0.78, 0);
+  wallVeg.add(vegShelfBottom);
+
+  const vegShelfTop = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, wLen - 0.16), woodMat);
+  vegShelfTop.position.set(0.0, 1.32, 0);
+  wallVeg.add(vegShelfTop);
+
+  for (let i = 0; i < 14; i++) {
+    const pz = -wLen / 2 + 0.4 + (i / 13) * (wLen - 0.8);
+    const vItem = createProductMesh('veg');
+    vItem.position.set(0.08, 1.34, pz);
+    vItem.rotation.y = Math.PI / 2;
+    wallVeg.add(vItem);
+  }
+
+  const vegPop = new THREE.Mesh(
+    new THREE.BoxGeometry(0.04, 0.36, 2.4),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(vegProd.fullName, `本体 ${vegProd.priceEx}円`, vegProd.color, '#ffffff'), roughness: 0.42 })
+  );
+  vegPop.position.set(0.32, 2.24, 0);
+  wallVeg.add(vegPop);
+
+  registerCustomShelfZone({
+    scene,
+    shelfZones,
+    productId: 'veg',
+    popMesh: vegPop,
+    hitBox: { x: -14.42, y: 1.15, z: 7.3, w: 0.98, h: 1.85, d: wLen },
+    slotList: [5.2, 6.6, 8.0, 9.4].map((sz) => ({ x: -14.32, y: 0.805, z: sz, rotY: Math.PI / 2 })),
   });
   addObstacle(-15.05, -14.0, 7.3 - wLen / 2 - 0.05, 7.3 + wLen / 2 + 0.05);
 
-  // 中央アイランド：木製青果平台ワゴン × 3台
+  // 中央アイランド：木製青果平台ワゴン × 3台（cabbage / apple / orange）
   const produceConfigs = [
-    { z: 2.8, title: '旬の葉物・キャベツ', price: '158', colors: ['#4ade80', '#22c55e', '#86efac'] },
-    { z: 6.3, title: '完熟トマト・りんご', price: '198', colors: ['#ef4444', '#dc2626', '#f87171'] },
-    { z: 9.8, title: 'みかん・バナナ特売', price: '298', colors: ['#f59e0b', '#facc15', '#fb923c'] },
+    { z: 2.8, productId: 'cabbage', title: '旬の葉物・キャベツ' },
+    { z: 6.3, productId: 'apple', title: '完熟りんご特売' },
+    { z: 9.8, productId: 'orange', title: '有田みかん特売' },
   ];
-  const sphereGeo = new THREE.SphereGeometry(0.095, 10, 8);
 
   produceConfigs.forEach((cfg) => {
+    const prod = PRODUCTS[cfg.productId];
     const g = new THREE.Group();
     g.position.set(-10.7, 0, cfg.z);
     scene.add(g);
@@ -1431,28 +1880,39 @@ function buildProduceZone(scene, addObstacle) {
     table.receiveShadow = true;
     g.add(table);
 
-    [-0.6, 0, 0.6].forEach((dz, cIdx) => {
+    // 3つのコンテナ（北・南コンテナは既存陳列、中央コンテナに空き4スロット）
+    [-0.6, 0, 0.6].forEach((dz) => {
       const crate = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.14, 0.54), crateGreen);
       crate.position.set(0, 0.85, dz);
       g.add(crate);
 
-      const itemMat = new THREE.MeshStandardMaterial({ color: cfg.colors[cIdx % cfg.colors.length], roughness: 0.5 });
-      for (let i = 0; i < 8; i++) {
-        const ix = -0.45 + (i % 4) * 0.3;
-        const iz = dz - 0.12 + Math.floor(i / 4) * 0.24;
-        const fruit = new THREE.Mesh(sphereGeo, itemMat);
-        fruit.position.set(ix, 0.96, iz);
-        g.add(fruit);
+      if (dz !== 0) {
+        for (let i = 0; i < 6; i++) {
+          const ix = -0.45 + (i % 3) * 0.45;
+          const iz = dz - 0.12 + Math.floor(i / 3) * 0.24;
+          const fruit = createProductMesh(cfg.productId);
+          fruit.position.set(ix, 0.92, iz);
+          g.add(fruit);
+        }
       }
     });
 
-    const popTex = makeSpotterPopTexture(cfg.title, cfg.price, '#15803d');
+    const popTex = makeSpotterPopTexture(cfg.title, prod.priceEx, prod.color);
     const pop = new THREE.Mesh(
       new THREE.BoxGeometry(0.54, 0.34, 0.04),
       new THREE.MeshStandardMaterial({ map: popTex, roughness: 0.45 })
     );
     pop.position.set(0, 1.38, 0);
     g.add(pop);
+
+    registerCustomShelfZone({
+      scene,
+      shelfZones,
+      productId: cfg.productId,
+      popMesh: pop,
+      hitBox: { x: -10.7, y: 0.95, z: cfg.z, w: 1.66, h: 1.15, d: 2.1 },
+      slotList: [-0.45, -0.15, 0.15, 0.45].map((dx) => ({ x: -10.7 + dx, y: 0.922, z: cfg.z, rotY: 0 })),
+    });
 
     addObstacle(-11.54, -9.86, cfg.z - 1.05, cfg.z + 1.05);
   });
@@ -1472,9 +1932,9 @@ function buildGroceryZone(scene, addObstacle, shelfZones) {
   // 天井吊り下げアイルサイン（通路 1〜3）
   const wireMat = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.35, metalness: 0.8 });
   const aisleSigns = [
-    { x: -3.5, z: 2.4, no: '1', main: '朝食・お菓子・飲料', sub: 'パン / チョコ / コーヒー', col: '#be123c' },
-    { x: 0.0, z: 2.4, no: '2', main: '緑茶・ポテチ・カップ麺', sub: '★本日重点品出し通路', col: '#247347' },
-    { x: 3.5, z: 2.4, no: '3', main: 'パスタ・お酒・日用品', sub: '缶詰 / 調味料 / 洗剤', col: '#cf8214' },
+    { x: -3.5, z: 2.4, no: '1', main: 'グラノーラ・チョコ・天然水', sub: '朝食・お菓子・飲料', col: '#be123c' },
+    { x: 0.0, z: 2.4, no: '2', main: '緑茶・ポテチ・麺・カレー', sub: '飲料・スナック・即席麺', col: '#247347' },
+    { x: 3.5, z: 2.4, no: '3', main: 'パスタ・缶ビール・日用品', sub: '加工食品・酒類・生活用品', col: '#cf8214' },
   ];
 
   aisleSigns.forEach((s) => {
@@ -1562,7 +2022,7 @@ function buildGroceryZone(scene, addObstacle, shelfZones) {
 
   [-5.2, -1.8, 1.8, 5.2].forEach(createDoubleGondola);
 
-  // ★プレイヤブル補充区画（各8スロット、計24スロット）
+  // ★全10区画すべてプレイヤブル補充区画（各4スロット・計40スロット／ダミー棚ゼロ）
   function registerShelfZone({ productId, gondolaX, zStart, zEnd, faceDirX }) {
     const prod = PRODUCTS[productId];
     const zCenter = (zStart + zEnd) / 2;
@@ -1580,7 +2040,8 @@ function buildGroceryZone(scene, addObstacle, shelfZones) {
       rail.position.set(frontX + faceDirX * 0.01, sy + 0.018, zCenter);
       scene.add(rail);
 
-      [-0.85, 0.85].forEach((dz) => {
+      const cardOffsets = widthZ > 5.0 ? [-2.2, 0, 2.2] : [-0.85, 0.85];
+      cardOffsets.forEach((dz) => {
         const card = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.092), priceCardMat);
         card.rotation.y = faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2;
         card.position.set(frontX + faceDirX * 0.014, sy - 0.004, zCenter + dz);
@@ -1594,185 +2055,75 @@ function buildGroceryZone(scene, addObstacle, shelfZones) {
           side: THREE.DoubleSide,
         });
         const spotPop = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.13), spotMat);
-        spotPop.position.set(frontX + faceDirX * 0.095, sy + 0.02, zStart + 0.2);
+        spotPop.position.set(frontX + faceDirX * 0.095, sy + 0.02, zStart + 0.24);
         scene.add(spotPop);
       }
     });
 
     const popTex = makeSignTexture(prod.fullName, `${prod.sub}  本体 ${prod.priceEx}円 (税込 ${prod.priceIn}円)`, prod.color, '#ffffff');
     const pop = new THREE.Mesh(
-      new THREE.BoxGeometry(0.045, 0.4, widthZ - 0.2),
+      new THREE.BoxGeometry(0.045, 0.4, Math.min(3.6, widthZ - 0.24)),
       new THREE.MeshStandardMaterial({ map: popTex, roughness: 0.42 })
     );
     pop.position.set(frontX - faceDirX * 0.08, height + 0.22, zCenter);
     scene.add(pop);
 
-    // 最下段の既存陳列
-    const decoY = shelfLevels[0] + 0.02;
-    const decoCount = 8;
-    for (let i = 0; i < decoCount; i++) {
-      const t = (i + 0.5) / decoCount;
-      const pz = zStart + 0.2 + t * (widthZ - 0.4);
-      [0.34, 0.16].forEach((offX) => {
+    // 最下段・最上段に既存陳列（中段の手前列が欠品＝補充対象）
+    const decoCount = widthZ > 5.0 ? 10 : 6;
+    [shelfLevels[0], shelfLevels[2]].forEach((sy) => {
+      for (let i = 0; i < decoCount; i++) {
+        const t = (i + 0.5) / decoCount;
+        const pz = zStart + 0.22 + t * (widthZ - 0.44);
         const item = createProductMesh(productId);
-        item.position.set(gondolaX + faceDirX * offX, decoY, pz);
+        item.position.set(gondolaX + faceDirX * 0.32, sy + 0.02, pz);
         item.rotation.y = faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2;
         scene.add(item);
+      }
+    });
+
+    // 中段（目線の高さ）に4個の空きスロットを配置
+    const sy = shelfLevels[1];
+    const slotList = [];
+    const span = Math.min(3.0, widthZ - 0.7);
+    for (let i = 0; i < 4; i++) {
+      const t = (i + 0.5) / 4;
+      const pz = zCenter - span / 2 + t * span;
+      slotList.push({
+        x: gondolaX + faceDirX * 0.33,
+        y: sy + 0.021,
+        z: pz,
+        rotY: faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2,
       });
     }
 
-    // 空きスロット 8個（中段4個 ＋ 上段4個）
-    const slots = [];
-    const targetLevels = [shelfLevels[1], shelfLevels[2]];
-    const markerMat = new THREE.MeshBasicMaterial({
-      color: prod.color,
-      transparent: true,
-      opacity: 0.26,
-      side: THREE.DoubleSide,
+    registerCustomShelfZone({
+      scene,
+      shelfZones,
+      productId,
+      popMesh: pop,
+      hitBox: {
+        x: gondolaX + faceDirX * (depthX / 4 + 0.05),
+        y: 1.08,
+        z: zCenter,
+        w: depthX / 2 + 0.14,
+        h: 1.9,
+        d: widthZ - 0.06,
+      },
+      slotList,
     });
-    const markerGeo = new THREE.RingGeometry(0.09, 0.125, 4);
-    markerGeo.rotateZ(Math.PI / 4);
-
-    targetLevels.forEach((sy) => {
-      const perRow = 4;
-      for (let i = 0; i < perRow; i++) {
-        const t = (i + 0.5) / perRow;
-        const pz = zStart + 0.35 + t * (widthZ - 0.7);
-        const pos = new THREE.Vector3(gondolaX + faceDirX * 0.33, sy + 0.021, pz);
-
-        const marker = new THREE.Mesh(markerGeo, markerMat.clone());
-        marker.rotation.x = -Math.PI / 2;
-        marker.position.set(pos.x, sy + 0.023, pos.z);
-        scene.add(marker);
-
-        slots.push({
-          pos,
-          rotY: faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2,
-          occupied: false,
-          mesh: null,
-          marker,
-        });
-      }
-    });
-
-    const hitMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(depthX / 2 + 0.14, 1.9, widthZ - 0.06),
-      new THREE.MeshBasicMaterial({ visible: false })
-    );
-    hitMesh.position.set(gondolaX + faceDirX * (depthX / 4 + 0.05), 1.08, zCenter);
-    scene.add(hitMesh);
-
-    const zone = { productId, slots, popMesh: pop, hitMesh };
-    hitMesh.userData = { interactType: 'shelf', zone, highlightTarget: pop };
-    shelfZones.push(zone);
   }
 
-  // 中央メイン通路（X = 0）の両側に補充対象3区画を配置
+  // 全4列両面ゴンドラの全10区画をすべて補充対象として登録
+  registerShelfZone({ productId: 'water', gondolaX: -5.2, zStart: 2.3, zEnd: 10.1, faceDirX: -1 });
+  registerShelfZone({ productId: 'cereal', gondolaX: -5.2, zStart: 2.3, zEnd: 10.1, faceDirX: 1 });
+  registerShelfZone({ productId: 'choco', gondolaX: -1.8, zStart: 2.3, zEnd: 10.1, faceDirX: -1 });
   registerShelfZone({ productId: 'greentea', gondolaX: -1.8, zStart: 2.3, zEnd: 6.1, faceDirX: 1 });
   registerShelfZone({ productId: 'chips', gondolaX: -1.8, zStart: 6.3, zEnd: 10.1, faceDirX: 1 });
   registerShelfZone({ productId: 'noodle', gondolaX: 1.8, zStart: 2.3, zEnd: 6.1, faceDirX: -1 });
-
-  // 残りのゴンドラ面を満タン商品で埋める
-  const fillerBoxGeo = new THREE.BoxGeometry(0.15, 0.21, 0.2);
-  const fillerTallGeo = new THREE.CylinderGeometry(0.048, 0.048, 0.25, 8);
-  const fillerLowGeo = new THREE.BoxGeometry(0.16, 0.14, 0.22);
-
-  function fillGondolaSide({ gondolaX, zStart, zEnd, faceDirX, title, sub, headerColor, palettes }) {
-    const zCenter = (zStart + zEnd) / 2;
-    const widthZ = zEnd - zStart;
-    const frontX = gondolaX + faceDirX * (depthX / 2);
-
-    const pop = new THREE.Mesh(
-      new THREE.BoxGeometry(0.04, 0.36, widthZ - 0.26),
-      new THREE.MeshStandardMaterial({ map: makeSignTexture(title, sub, headerColor, '#ffffff'), roughness: 0.48 })
-    );
-    pop.position.set(frontX - faceDirX * 0.08, height + 0.2, zCenter);
-    scene.add(pop);
-
-    shelfLevels.forEach((sy, rowIdx) => {
-      const rowConf = palettes[rowIdx % palettes.length];
-      const mats = rowConf.colors.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.42 }));
-      const geo = rowConf.shape === 'cyl' ? fillerTallGeo : rowConf.shape === 'low' ? fillerLowGeo : fillerBoxGeo;
-      const halfH = rowConf.shape === 'cyl' ? 0.125 : rowConf.shape === 'low' ? 0.07 : 0.105;
-
-      const count = 11;
-      for (let i = 0; i < count; i++) {
-        const t = (i + 0.5) / count;
-        const pz = zStart + 0.18 + t * (widthZ - 0.36);
-        const item = new THREE.Mesh(geo, mats[Math.floor(i / 3) % mats.length]);
-        item.position.set(gondolaX + faceDirX * 0.32, sy + 0.02 + halfH, pz);
-        scene.add(item);
-      }
-    });
-  }
-
-  fillGondolaSide({
-    gondolaX: 1.8, zStart: 6.3, zEnd: 10.1, faceDirX: -1,
-    title: '調味料・カレールウ', sub: '補充済コーナー', headerColor: '#475569',
-    palettes: [
-      { shape: 'cyl', colors: ['#1e3a8a', '#0369a1', '#0f766e'] },
-      { shape: 'low', colors: ['#d97706', '#b45309', '#ca8a04'] },
-      { shape: 'box', colors: ['#dc2626', '#2563eb', '#16a34a'] },
-    ],
-  });
-
-  fillGondolaSide({
-    gondolaX: -5.2, zStart: 2.3, zEnd: 10.1, faceDirX: -1,
-    title: 'ミネラルウォーター・コーヒー', sub: '飲料コーナー', headerColor: '#0369a1',
-    palettes: [
-      { shape: 'cyl', colors: ['#38bdf8', '#0284c7', '#e0f2fe'] },
-      { shape: 'cyl', colors: ['#78350f', '#92400e', '#d97706'] },
-      { shape: 'box', colors: ['#15803d', '#0f766e', '#0369a1'] },
-    ],
-  });
-  fillGondolaSide({
-    gondolaX: -5.2, zStart: 2.3, zEnd: 10.1, faceDirX: 1,
-    title: '食パン・シリアル・ジャム', sub: '朝食コーナー', headerColor: '#b45309',
-    palettes: [
-      { shape: 'box', colors: ['#fde68a', '#f59e0b', '#fbbf24'] },
-      { shape: 'box', colors: ['#fef3c7', '#ef4444', '#3b82f6'] },
-      { shape: 'cyl', colors: ['#dc2626', '#f97316', '#84cc16'] },
-    ],
-  });
-
-  fillGondolaSide({
-    gondolaX: -1.8, zStart: 2.3, zEnd: 10.1, faceDirX: -1,
-    title: 'チョコレート・ビスケット', sub: 'お菓子コーナー', headerColor: '#be123c',
-    palettes: [
-      { shape: 'low', colors: ['#7c2d12', '#b91c1c', '#f59e0b'] },
-      { shape: 'box', colors: ['#ec4899', '#f43f5e', '#facc15'] },
-      { shape: 'box', colors: ['#22c55e', '#0ea5e9', '#fb923c'] },
-    ],
-  });
-
-  fillGondolaSide({
-    gondolaX: 1.8, zStart: 2.3, zEnd: 10.1, faceDirX: 1,
-    title: 'パスタ・缶詰・レトルト', sub: '加工食品コーナー', headerColor: '#b91c1c',
-    palettes: [
-      { shape: 'box', colors: ['#facc15', '#dc2626', '#16a34a'] },
-      { shape: 'low', colors: ['#ea580c', '#0284c7', '#65a30d'] },
-      { shape: 'box', colors: ['#ef4444', '#f59e0b', '#1d4ed8'] },
-    ],
-  });
-
-  fillGondolaSide({
-    gondolaX: 5.2, zStart: 2.3, zEnd: 10.1, faceDirX: -1,
-    title: 'ビール・チューハイ・炭酸', sub: 'お酒・飲料コーナー', headerColor: '#1e3a8a',
-    palettes: [
-      { shape: 'cyl', colors: ['#eab308', '#ca8a04', '#dc2626'] },
-      { shape: 'cyl', colors: ['#38bdf8', '#22c55e', '#fb7185'] },
-      { shape: 'box', colors: ['#1d4ed8', '#0f766e', '#9333ea'] },
-    ],
-  });
-  fillGondolaSide({
-    gondolaX: 5.2, zStart: 2.3, zEnd: 10.1, faceDirX: 1,
-    title: 'ティッシュ・洗剤・日用雑貨', sub: '生活用品コーナー', headerColor: '#0f766e',
-    palettes: [
-      { shape: 'box', colors: ['#f8fafc', '#bae6fd', '#fce7f3'] },
-      { shape: 'cyl', colors: ['#2563eb', '#10b981', '#f97316'] },
-      { shape: 'box', colors: ['#38bdf8', '#4ade80', '#fbbf24'] },
-    ],
-  });
+  registerShelfZone({ productId: 'curry', gondolaX: 1.8, zStart: 6.3, zEnd: 10.1, faceDirX: -1 });
+  registerShelfZone({ productId: 'pasta', gondolaX: 1.8, zStart: 2.3, zEnd: 10.1, faceDirX: 1 });
+  registerShelfZone({ productId: 'beer', gondolaX: 5.2, zStart: 2.3, zEnd: 10.1, faceDirX: -1 });
+  registerShelfZone({ productId: 'tissue', gondolaX: 5.2, zStart: 2.3, zEnd: 10.1, faceDirX: 1 });
 }
 
 /* =========================================================
@@ -2343,7 +2694,7 @@ function buildShoppingBasketsAndCarts(scene, addObstacle, entCenterX) {
 }
 
 /* =========================================================
- * グロッサリーバックヤード：大型スチール在庫ラック・回収カゴ・小物
+ * グロッサリーバックヤード：全10品目スチール在庫ラック・回収カゴ・小物
  * ========================================================= */
 function buildBackyardRack(scene, addObstacle, rackSlots) {
   const rackX = 0;
@@ -2356,9 +2707,9 @@ function buildBackyardRack(scene, addObstacle, rackSlots) {
   const beamOrange = new THREE.MeshStandardMaterial({ color: '#d97706', roughness: 0.48, metalness: 0.25 });
   const boardMat = new THREE.MeshStandardMaterial({ color: '#9ba3ad', roughness: 0.72, metalness: 0.2 });
 
-  const postXs = [-2.96, -0.99, 0.99, 2.96];
+  const postXs = [-2.96, -1.78, -0.59, 0.59, 1.78, 2.96];
   const postZs = [rackZ - 0.43, rackZ + 0.43];
-  const postGeo = new THREE.BoxGeometry(0.065, rackH, 0.065);
+  const postGeo = new THREE.BoxGeometry(0.06, rackH, 0.06);
   for (const px of postXs) {
     for (const pz of postZs) {
       const post = new THREE.Mesh(postGeo, steelMat);
@@ -2384,45 +2735,40 @@ function buildBackyardRack(scene, addObstacle, rackSlots) {
     scene.add(beam);
   });
 
-  const baySpecs = [
-    { key: 'greentea', x: -1.98 },
-    { key: 'chips', x: 0.0 },
-    { key: 'noodle', x: 1.98 },
+  // 5列 × 上下2段 ＝ グロッサリー全10品目の在庫箱を整理配置
+  const columns = [
+    { x: -2.37, top: 'greentea', bot: 'cereal' },
+    { x: -1.18, top: 'chips', bot: 'choco' },
+    { x: 0.0, top: 'noodle', bot: 'pasta' },
+    { x: 1.18, top: 'curry', bot: 'beer' },
+    { x: 2.37, top: 'water', bot: 'tissue' },
   ];
   const topBoxMat = new THREE.MeshStandardMaterial({ color: '#b4895c', roughness: 0.85 });
 
-  baySpecs.forEach(({ key, x }) => {
-    const prod = PRODUCTS[key];
-    const tex = makeSignTexture(prod.shortName, '在庫ラック / STOCK', prod.color, '#ffffff');
+  columns.forEach(({ x, top, bot }) => {
+    const pTop = PRODUCTS[top];
+    const pBot = PRODUCTS[bot];
+    const tex = makeSignTexture(pTop.shortName, `下段：${pBot.shortName}`, pTop.color, '#ffffff');
     const sign = new THREE.Mesh(
-      new THREE.BoxGeometry(1.75, 0.36, 0.045),
+      new THREE.BoxGeometry(1.1, 0.34, 0.045),
       new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 })
     );
     sign.position.set(x, 2.42, rackZ + 0.46);
     scene.add(sign);
 
-    [
-      new THREE.Vector3(x - 0.4, shelfYs[1] + 0.025, rackZ + 0.06),
-      new THREE.Vector3(x + 0.4, shelfYs[1] + 0.025, rackZ + 0.06),
-      new THREE.Vector3(x, shelfYs[0] + 0.025, rackZ + 0.06),
-    ].forEach((pos) => {
-      rackSlots.push({ productId: key, basePos: pos });
-    });
+    rackSlots.push({ productId: top, basePos: new THREE.Vector3(x, shelfYs[1] + 0.025, rackZ + 0.08) });
+    rackSlots.push({ productId: bot, basePos: new THREE.Vector3(x, shelfYs[0] + 0.025, rackZ + 0.08) });
 
-    [-0.44, 0.44].forEach((dx) => {
-      const reserve = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, 0.42), topBoxMat);
-      reserve.position.set(x + dx, shelfYs[2] + 0.205, rackZ);
-      reserve.castShadow = true;
-      scene.add(reserve);
-    });
+    const reserve = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.34, 0.44), topBoxMat);
+    reserve.position.set(x, shelfYs[2] + 0.195, rackZ);
+    reserve.castShadow = true;
+    scene.add(reserve);
   });
 
   addObstacle(rackX - rackW / 2 - 0.05, rackX + rackW / 2 + 0.05, rackZ - rackD / 2 - 0.1, rackZ + rackD / 2 + 0.05);
 }
 
-function buildRecycleCage(scene, addObstacle) {
-  const bx = 4.1;
-  const bz = -8.8;
+function buildRecycleCage(scene, addObstacle, bx = 4.1, bz = -8.8, signSide = 'west') {
   const binGroup = new THREE.Group();
   binGroup.position.set(bx, 0, bz);
   scene.add(binGroup);
@@ -2485,7 +2831,14 @@ function buildRecycleCage(scene, addObstacle) {
     new THREE.BoxGeometry(0.04, 0.42, 1.0),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.42 })
   );
-  sign.position.set(-w / 2 - 0.01, 0.8, 0);
+  if (signSide === 'east') {
+    sign.position.set(w / 2 + 0.01, 0.8, 0);
+  } else if (signSide === 'north') {
+    sign.rotation.y = Math.PI / 2;
+    sign.position.set(0, 0.8, -d / 2 - 0.01);
+  } else {
+    sign.position.set(-w / 2 - 0.01, 0.8, 0);
+  }
   binGroup.add(sign);
 
   const hitMesh = new THREE.Mesh(
@@ -2561,9 +2914,9 @@ function buildBackyardProps(scene, addObstacle) {
 }
 
 /* =========================================================
- * 残り4部門の独立バックヤード設備（鮮魚・精肉 / お惣菜・パン / 青果 / 日配・冷凍）
+ * 残り4部門の独立バックヤード設備（在庫ラック・出荷台・回収カゴ配置）
  * ========================================================= */
-function buildDepartmentBackyards(scene, addObstacle) {
+function buildDepartmentBackyards(scene, addObstacle, rackSlots, recycleHitMeshes) {
   const stainlessMat = new THREE.MeshStandardMaterial({ color: '#cfd7df', roughness: 0.26, metalness: 0.78 });
   const darkMetalMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.45, metalness: 0.6 });
   const coldWallMat = new THREE.MeshStandardMaterial({ color: '#dce4ec', roughness: 0.38, metalness: 0.22 });
@@ -2676,9 +3029,87 @@ function buildDepartmentBackyards(scene, addObstacle) {
     scene.add(face);
   });
 
+  // 共通ヘルパー：サイドバックヤード用スチール在庫ラック（4品目収納・X向き）
+  function addSideStockRack({ x, z, faceDirX, productIds, headerTitle, accentHex }) {
+    const rackD = 0.88;
+    const rackLen = 3.2;
+    const rackH = 2.15;
+    const steelMat = new THREE.MeshStandardMaterial({ color: '#4d5762', roughness: 0.4, metalness: 0.68 });
+    const boardMat = new THREE.MeshStandardMaterial({ color: '#9ba3ad', roughness: 0.72, metalness: 0.2 });
+    const beamMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.45 });
+
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    scene.add(g);
+
+    const postGeo = new THREE.BoxGeometry(0.055, rackH, 0.055);
+    [-rackD / 2 + 0.04, rackD / 2 - 0.04].forEach((px) => {
+      [-rackLen / 2 + 0.04, 0, rackLen / 2 - 0.04].forEach((pz) => {
+        const post = new THREE.Mesh(postGeo, steelMat);
+        post.position.set(px, rackH / 2, pz);
+        post.castShadow = true;
+        g.add(post);
+      });
+    });
+
+    [0.24, 1.02, 1.84].forEach((sy) => {
+      const board = new THREE.Mesh(new THREE.BoxGeometry(rackD, 0.04, rackLen), boardMat);
+      board.position.y = sy;
+      board.castShadow = true;
+      board.receiveShadow = true;
+      g.add(board);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, rackLen), beamMat);
+      beam.position.set(faceDirX * (rackD / 2 - 0.01), sy - 0.01, 0);
+      g.add(beam);
+    });
+
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(0.045, 0.36, 2.4),
+      new THREE.MeshStandardMaterial({
+        map: makeSignTexture(headerTitle, '補充用在庫ラック / STOCK', accentHex, '#ffffff'),
+        roughness: 0.42,
+      })
+    );
+    sign.position.set(faceDirX * (rackD / 2 - 0.02), rackH + 0.14, 0);
+    g.add(sign);
+
+    // 中段（y = 1.045）に4品目の箱を等間隔配置
+    const zOffsets = [-1.14, -0.38, 0.38, 1.14];
+    productIds.forEach((pid, idx) => {
+      rackSlots.push({
+        productId: pid,
+        basePos: new THREE.Vector3(x + faceDirX * 0.06, 1.045, z + zOffsets[idx]),
+        rotY: faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2,
+      });
+    });
+
+    addObstacle(x - rackD / 2 - 0.05, x + rackD / 2 + 0.05, z - rackLen / 2 - 0.05, z + rackLen / 2 + 0.05);
+  }
+
   // ---- 1. 鮮魚・精肉バックヤード（加工室 X:-15..-5.5, Z:-13.2..-6.0） ----
-  // 覗き窓裏の大型ステンレス加工台＆シンク
+  // 覗き窓裏の大型ステンレス加工台＆シンク（上に fish / pork / beef の出荷箱3個を配置）
   addStainlessTable(-10.8, -6.95, 4.8, 0.95, true);
+  const freshSign = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.38, 0.045),
+    new THREE.MeshStandardMaterial({
+      map: makeSignTexture('鮮魚・精肉 出荷台', '刺身・豚肉・牛肉パック', '#0284c7', '#ffffff'),
+      roughness: 0.42,
+    })
+  );
+  freshSign.position.set(-9.9, 2.25, -6.5);
+  scene.add(freshSign);
+  [
+    { productId: 'fish', x: -10.9 },
+    { productId: 'pork', x: -10.0 },
+    { productId: 'beef', x: -9.1 },
+  ].forEach(({ productId, x }) => {
+    rackSlots.push({
+      productId,
+      basePos: new THREE.Vector3(x, 0.892, -6.95),
+      rotY: Math.PI,
+    });
+  });
+
   // 鮮魚・精肉 プレハブ冷蔵室（2°C）
   addColdRoomUnit({
     x: -13.4, z: -11.95, w: 2.3, d: 1.9, doorFace: '+z',
@@ -2688,12 +3119,32 @@ function buildDepartmentBackyards(scene, addObstacle) {
   addCratePallet(-7.1, -11.95, whiteBoxMat, 4);
 
   // ---- 2. お惣菜・ベーカリーバックヤード（厨房 X:+5.5..+15.0, Z:-13.2..-6.0） ----
-  // 覗き窓裏のステンレス調理台＆シンク
+  // 覗き窓裏のステンレス調理台＆シンク（上に fried / bento / bread の出荷箱3個を配置）
   addStainlessTable(10.8, -6.95, 4.8, 0.95, true);
-  // 頭上の大型業務用レンジフード
   const hood = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.55, 1.1), stainlessMat);
   hood.position.set(10.8, 2.65, -6.95);
   scene.add(hood);
+  const deliSign = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.38, 0.045),
+    new THREE.MeshStandardMaterial({
+      map: makeSignTexture('お惣菜・パン 出荷台', '唐揚げ・お弁当・焼きたてパン', '#d97706', '#ffffff'),
+      roughness: 0.42,
+    })
+  );
+  deliSign.position.set(11.5, 2.25, -6.5);
+  scene.add(deliSign);
+  [
+    { productId: 'fried', x: 10.6 },
+    { productId: 'bento', x: 11.5 },
+    { productId: 'bread', x: 12.4 },
+  ].forEach(({ productId, x }) => {
+    rackSlots.push({
+      productId,
+      basePos: new THREE.Vector3(x, 0.892, -6.95),
+      rotY: Math.PI,
+    });
+  });
+
   // 食材保冷庫（4°C）
   addColdRoomUnit({
     x: 13.4, z: -11.95, w: 2.3, d: 1.9, doorFace: '+z',
@@ -2708,8 +3159,16 @@ function buildDepartmentBackyards(scene, addObstacle) {
     x: -18.85, z: -3.6, w: 1.95, d: 2.8, doorFace: '+x',
     title: '青果 保冷庫', tempText: '+5.0°C', accentHex: '#16a34a',
   });
+  // 青果在庫ラック（4品目：新鮮葉物・キャベツ・りんご・有田みかん）
+  addSideStockRack({
+    x: -19.25, z: 0.2, faceDirX: 1,
+    productIds: ['veg', 'cabbage', 'apple', 'orange'],
+    headerTitle: '青果 補充ラック', accentHex: '#16a34a',
+  });
   // 野菜洗浄シンク＆選別作業台
   addStainlessTable(-18.95, 4.2, 1.15, 3.2, true);
+  // 西側 空箱回収カゴ（青果・鮮魚用）
+  recycleHitMeshes.push(buildRecycleCage(scene, addObstacle, -16.1, 6.5, 'north'));
   // 青果コンテナ山積みパレット（2基）
   addCratePallet(-18.6, 8.8, greenCrateMat, 4);
   addCratePallet(-16.4, 8.8, greenCrateMat, 3);
@@ -2720,11 +3179,19 @@ function buildDepartmentBackyards(scene, addObstacle) {
     x: 18.85, z: -3.6, w: 1.95, d: 2.8, doorFace: '-x',
     title: '日配・乳製品 冷蔵庫', tempText: '+4.0°C', accentHex: '#0284c7',
   });
+  // 日配・冷凍在庫ラック（4品目：牛乳・ヨーグルト・冷凍ギョーザ・バニラアイス）
+  addSideStockRack({
+    x: 19.25, z: 0.2, faceDirX: -1,
+    productIds: ['milk', 'yogurt', 'gyoza', 'icecream'],
+    headerTitle: '日配・冷凍 補充ラック', accentHex: '#0284c7',
+  });
   // 大型ウォークイン冷凍庫（冷凍食品・アイス用 -20°C）
   addColdRoomUnit({
     x: 18.85, z: 4.2, w: 1.95, d: 2.8, doorFace: '-x',
     title: '冷凍食品 冷凍庫', tempText: '-20.0°C', accentHex: '#1e3a8a',
   });
+  // 東側 空箱回収カゴ（日配・惣菜用）
+  recycleHitMeshes.push(buildRecycleCage(scene, addObstacle, 16.1, 6.5, 'north'));
   // 牛乳クレート＆チルドパレット（2基）
   addCratePallet(18.6, 8.8, blueCrateMat, 4);
   addCratePallet(16.4, 8.8, blueCrateMat, 3);
