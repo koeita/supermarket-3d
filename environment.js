@@ -261,8 +261,8 @@ export function createCartEntity(dynamicRoot) {
  *   3. 鮮魚・精肉部門 (左奥 X:-15..-4.8, Z:-6.0..+0.6)
  *   4. 日配・冷凍食品部門 (右サイド X:+7.4..+15, Z:+0.6..+12.0)
  *   5. グロッサリー部門 (中央 X:-7.2..+7.2, Z:+1.4..+11.6)
- *   6. お会計・サービスエリア (左手前 X:-15..+6.2, Z:+12.2..+18.0)
- *   7. お客様出入口・風除室 (右手前 X:+8.2..+13.4, Z:+18.0..+21.0)
+ *   6. お会計・サービスエリア (右手前 X:-6.2..+15.0, Z:+12.2..+18.0)
+ *   7. お客様出入口・風除室 (左手前 X:-13.2..-8.4, Z:+18.0..+21.0)
  * ========================================================= */
 export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelfZones, rackSlots, autoDoors }) {
   let recycleHitMesh = null;
@@ -298,10 +298,10 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
     [-10.0, 4.1, -2.8, '#eef7ff', 1.75, 16],
     // 日配・冷凍部門（クールな昼白色・右サイド）
     [11.0, 4.1, 6.2, '#f0f7ff', 1.65, 17],
-    // レジ・会計エリア（明るい白色）
-    [-5.0, 4.2, 15.0, '#fffef9', 1.5, 18],
-    // 風除室
-    [10.8, 3.1, 19.5, '#ffffff', 1.3, 12],
+    // レジ・会計エリア（明るい白色・右手前）
+    [5.0, 4.2, 15.0, '#fffef9', 1.5, 18],
+    // 風除室（左手前）
+    [-10.8, 3.1, 19.5, '#ffffff', 1.3, 12],
     // バックヤード（寒色蛍光灯）
     [-3.6, 4.0, -10.0, '#dcedff', 1.65, 16],
     [3.6, 4.0, -10.0, '#dcedff', 1.65, 16],
@@ -367,8 +367,8 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
   addZoneFloor(-14.96, -4.8, -5.96, 0.6, makeFreshFloorTexture(6, 4), 0.44, '#0284c7');
   // 4. 日配・冷凍部門：クールライトグレータイル（右サイド）
   addZoneFloor(7.4, 14.96, 0.6, 12.0, makeDairyFloorTexture(5, 8), 0.42, '#0369a1');
-  // 6. お会計・レジエリア：ソフトベージュタイル
-  addZoneFloor(-14.96, 6.2, 12.2, 17.96, makeCheckoutFloorTexture(13, 4), 0.46, '#b5aa98');
+  // 6. お会計・レジエリア：ソフトベージュタイル（右手前）
+  addZoneFloor(-6.2, 14.96, 12.2, 17.96, makeCheckoutFloorTexture(13, 4), 0.46, '#b5aa98');
 
   // バックヤード塗床（18m × 8m, X:-9..+9, Z:-14..-6）
   const backFloor = new THREE.Mesh(
@@ -951,7 +951,7 @@ function buildDairyFrozenZone(scene, addObstacle) {
   addPartitionWall(scene, addObstacle, 7.4, 1.5, 0.18, 1.8, 1.25, partMat, glassMat, 2.15);
   addPartitionWall(scene, addObstacle, 7.4, 11.1, 0.18, 1.8, 1.25, partMat, glassMat, 2.15);
 
-  // 頭上大型ゲート看板（お客様出入口側・グロッサリー側の2面）
+  // 頭上大型ゲート看板（レジ側・グロッサリー側の2面）
   addZoneGateSign(scene, {
     x: 11.1, y: 3.15, z: 12.0, width: 4.6,
     jpTitle: '日配・乳製品・冷凍食品', enSub: 'DAIRY, CHILLED & FROZEN',
@@ -1118,7 +1118,7 @@ function buildProduceZone(scene, addObstacle) {
     scene.add(rail);
   });
 
-  // 頭上大型ゲート看板（レジ側・グロッサリー側の2面）
+  // 頭上大型ゲート看板（お客様出入口側・グロッサリー側の2面）
   addZoneGateSign(scene, {
     x: -11.1, y: 3.15, z: 12.0, width: 4.6,
     jpTitle: '青果・新鮮野菜コーナー', enSub: 'FRESH PRODUCE & FRUITS',
@@ -1527,7 +1527,7 @@ function buildGroceryZone(scene, addObstacle, shelfZones) {
 }
 
 /* =========================================================
- * 部門6：お会計・サービスエリア（レジ5レーン・サッカー台3台・サービスカウンター）
+ * 部門6：お会計・サービスエリア（右手前・レジ5レーン・サッカー台3台・サービスカウンター）
  * ========================================================= */
 function buildCheckoutServiceZone(scene, addObstacle) {
   const counterMat = new THREE.MeshStandardMaterial({ color: '#e2e6ea', roughness: 0.5 });
@@ -1538,14 +1538,14 @@ function buildCheckoutServiceZone(scene, addObstacle) {
 
   // 頭上大型サイン
   addZoneGateSign(scene, {
-    x: -4.2, y: 3.55, z: 12.6, width: 5.4,
+    x: 4.2, y: 3.55, z: 12.6, width: 5.4,
     jpTitle: 'お会計レジ・サービスカウンター', enSub: 'CHECKOUT LANES 1-5 & CUSTOMER SERVICE',
     bgHex: '#1f4d35', accentHex: '#4ade80',
   });
 
-  // 左端：サービスカウンター（X = -13.6, Z = +15.0）
+  // 右端：サービスカウンター（X = +13.6, Z = +15.0）
   const srv = new THREE.Group();
-  srv.position.set(-13.6, 0, 15.0);
+  srv.position.set(13.6, 0, 15.0);
   scene.add(srv);
 
   const srvBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.94, 3.4), counterMat);
@@ -1564,13 +1564,13 @@ function buildCheckoutServiceZone(scene, addObstacle) {
       roughness: 0.42,
     })
   );
-  srvSign.position.set(0.7, 2.35, 0);
+  srvSign.position.set(-0.7, 2.35, 0);
   srv.add(srvSign);
 
-  addObstacle(-14.4, -12.8, 13.2, 16.8);
+  addObstacle(12.8, 14.4, 13.2, 16.8);
 
   // 1〜5番レジ（5レーン）
-  const registerXs = [-10.2, -7.2, -4.2, -1.2, 1.8];
+  const registerXs = [-1.8, 1.2, 4.2, 7.2, 10.2];
   registerXs.forEach((rx, idx) => {
     const reg = new THREE.Group();
     reg.position.set(rx, 0, 14.3);
@@ -1626,7 +1626,7 @@ function buildCheckoutServiceZone(scene, addObstacle) {
   });
   const polyMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.28 });
 
-  [-9.6, -4.8, 0.0].forEach((sx) => {
+  [0.0, 4.8, 9.6].forEach((sx) => {
     const sacker = new THREE.Group();
     sacker.position.set(sx, 0, 17.15);
     scene.add(sacker);
@@ -1668,7 +1668,7 @@ function buildCheckoutServiceZone(scene, addObstacle) {
 }
 
 /* =========================================================
- * 部門7：前面ガラスファサード ＋ 自動ドア ＋ 風除室 ＋ 店外駐車場
+ * 部門7：前面ガラスファサード ＋ 自動ドア（左手前）＋ 風除室 ＋ 店外駐車場
  * ========================================================= */
 function buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors) {
   const wallMat = new THREE.MeshStandardMaterial({ color: '#f5f3ee', roughness: 0.85 });
@@ -1691,54 +1691,54 @@ function buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors) {
     depthWrite: false,
   });
 
-  // 左側ファサード（X: -15.0 .. +8.4, Z = +18.0）
-  const leftW = 23.4;
-  const leftCenterX = -3.3;
+  // 右側ファサード（X: -8.4 .. +15.0, Z = +18.0）
+  const rightWinW = 23.4;
+  const rightCenterX = 3.3;
 
-  const lowWallL = new THREE.Mesh(new THREE.BoxGeometry(leftW, 0.85, 0.24), wallMat);
-  lowWallL.position.set(leftCenterX, 0.425, 18.0);
-  lowWallL.receiveShadow = true;
-  scene.add(lowWallL);
+  const lowWallR = new THREE.Mesh(new THREE.BoxGeometry(rightWinW, 0.85, 0.24), wallMat);
+  lowWallR.position.set(rightCenterX, 0.425, 18.0);
+  lowWallR.receiveShadow = true;
+  scene.add(lowWallR);
 
-  const highWallL = new THREE.Mesh(new THREE.BoxGeometry(leftW, 1.15, 0.24), wallMat);
-  highWallL.position.set(leftCenterX, 4.225, 18.0);
-  scene.add(highWallL);
+  const highWallR = new THREE.Mesh(new THREE.BoxGeometry(rightWinW, 1.15, 0.24), wallMat);
+  highWallR.position.set(rightCenterX, 4.225, 18.0);
+  scene.add(highWallR);
 
-  const winGlass = new THREE.Mesh(new THREE.BoxGeometry(leftW - 0.1, 2.8, 0.04), glassMat);
-  winGlass.position.set(leftCenterX, 2.25, 18.0);
+  const winGlass = new THREE.Mesh(new THREE.BoxGeometry(rightWinW - 0.1, 2.8, 0.04), glassMat);
+  winGlass.position.set(rightCenterX, 2.25, 18.0);
   scene.add(winGlass);
 
-  const sillL = new THREE.Mesh(new THREE.BoxGeometry(leftW, 0.08, 0.18), aluFrameMat);
-  sillL.position.set(leftCenterX, 0.87, 18.0);
-  scene.add(sillL);
-  const headL = new THREE.Mesh(new THREE.BoxGeometry(leftW, 0.08, 0.18), aluFrameMat);
-  headL.position.set(leftCenterX, 3.63, 18.0);
-  scene.add(headL);
+  const sillR = new THREE.Mesh(new THREE.BoxGeometry(rightWinW, 0.08, 0.18), aluFrameMat);
+  sillR.position.set(rightCenterX, 0.87, 18.0);
+  scene.add(sillR);
+  const headR = new THREE.Mesh(new THREE.BoxGeometry(rightWinW, 0.08, 0.18), aluFrameMat);
+  headR.position.set(rightCenterX, 3.63, 18.0);
+  scene.add(headR);
 
-  for (let mx = -15.0; mx <= 8.4; mx += 2.6) {
+  for (let mx = -8.4; mx <= 15.01; mx += 2.6) {
     const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.84, 0.16), aluFrameMat);
     mullion.position.set(mx, 2.25, 18.0);
     scene.add(mullion);
   }
-  addObstacle(-15.2, 8.45, 17.86, 18.16);
+  addObstacle(-8.45, 15.2, 17.86, 18.16);
 
-  // 右端ソデ壁（X: +13.2 .. +15.0, Z = +18.0）
-  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(1.8, 4.8, 0.24), wallMat);
-  rightWall.position.set(14.1, 2.4, 18.0);
-  rightWall.receiveShadow = true;
-  scene.add(rightWall);
-  addObstacle(13.15, 15.2, 17.86, 18.16);
+  // 左端ソデ壁（X: -15.0 .. -13.2, Z = +18.0）
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(1.8, 4.8, 0.24), wallMat);
+  leftWall.position.set(-14.1, 2.4, 18.0);
+  leftWall.receiveShadow = true;
+  scene.add(leftWall);
+  addObstacle(-15.2, -13.15, 17.86, 18.16);
 
-  // 右端壁にチラシ掲示
+  // 左端壁にチラシ掲示
   const flyerBoard = new THREE.Mesh(
     new THREE.BoxGeometry(0.95, 1.25, 0.04),
     new THREE.MeshStandardMaterial({ map: makeFlyerPosterTexture(), roughness: 0.5 })
   );
-  flyerBoard.position.set(14.1, 1.85, 17.86);
+  flyerBoard.position.set(-14.1, 1.85, 17.86);
   scene.add(flyerBoard);
 
-  // ---- 出入口エリア（X: +8.4 .. +13.2, 中心 X = +10.8） ----
-  const entCenterX = 10.8;
+  // ---- 出入口エリア（X: -13.2 .. -8.4, 中心 X = -10.8） ----
+  const entCenterX = -10.8;
 
   const entHeader = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.15, 0.24), wallMat);
   entHeader.position.set(entCenterX, 3.725, 18.0);
@@ -1842,10 +1842,10 @@ function buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors) {
   createAutoDoorUnit(18.0, 1.18, 3.2);
   createAutoDoorUnit(21.0, 1.18, 2.6);
 
-  addObstacle(8.36, 9.42, 17.86, 18.16);
-  addObstacle(12.18, 13.24, 17.86, 18.16);
+  addObstacle(-13.24, -12.18, 17.86, 18.16);
+  addObstacle(-9.42, -8.36, 17.86, 18.16);
 
-  // 風除室（X: +8.4..+13.2, Z: +18.0..+21.0）
+  // 風除室（X: -13.2..-8.4, Z: +18.0..+21.0）
   const vestFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(4.8, 3.0),
     new THREE.MeshStandardMaterial({ color: '#b8bec5', roughness: 0.78 })
@@ -1879,7 +1879,7 @@ function buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors) {
   vestLed.position.set(entCenterX, 3.08, 19.5);
   scene.add(vestLed);
 
-  [8.4, 13.2].forEach((vx) => {
+  [-13.2, -8.4].forEach((vx) => {
     const gWall = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.1, 3.0), glassMat);
     gWall.position.set(vx, 1.55, 19.5);
     scene.add(gWall);
@@ -1895,16 +1895,16 @@ function buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors) {
   // 買い物カゴ＆カート列
   buildShoppingBasketsAndCarts(scene, addObstacle, entCenterX);
 
-  // 営業時間ボード＆消毒スタンド
+  // 営業時間ボード＆消毒スタンド（風除室左壁側）
   const hoursBoard = new THREE.Mesh(
     new THREE.BoxGeometry(0.05, 1.15, 0.85),
     new THREE.MeshStandardMaterial({ map: makeStoreHoursBoardTexture(), roughness: 0.4 })
   );
-  hoursBoard.position.set(13.08, 1.65, 19.5);
+  hoursBoard.position.set(-13.08, 1.65, 19.5);
   scene.add(hoursBoard);
 
   const saniStand = new THREE.Group();
-  saniStand.position.set(12.6, 0, 18.65);
+  saniStand.position.set(-12.6, 0, 18.65);
   const saniBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.04, 12), darkAluMat);
   saniBase.position.y = 0.02;
   saniStand.add(saniBase);
@@ -1923,7 +1923,7 @@ function buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors) {
   scene.add(saniStand);
 
   // 勤務中の店外退出ブロック
-  addObstacle(8.2, 13.4, 20.6, 21.2);
+  addObstacle(-13.4, -8.2, 20.6, 21.2);
 
   // 店舗外観キャノピー＆看板
   const canopy = new THREE.Mesh(new THREE.BoxGeometry(30.6, 0.58, 3.4), canopyGreenMat);
@@ -1982,10 +1982,10 @@ function buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors) {
   const planterMat = new THREE.MeshStandardMaterial({ color: '#9ca3af', roughness: 0.85 });
   const bushMat = new THREE.MeshStandardMaterial({ color: '#2f6f44', roughness: 0.88 });
   [
-    [-11.5, 5.0],
-    [-4.5, 5.0],
-    [2.5, 5.0],
-    [15.6, 3.4],
+    [-15.6, 3.4],
+    [-2.5, 5.0],
+    [4.5, 5.0],
+    [11.5, 5.0],
   ].forEach(([bx, bw]) => {
     const curb = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.28, 0.7), planterMat);
     curb.position.set(bx, 0.14, 22.4);
@@ -1995,7 +1995,7 @@ function buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors) {
     scene.add(hedge);
   });
 
-  [-9.5, 1.5, 14.5].forEach((lx) => {
+  [-14.5, -1.5, 9.5].forEach((lx) => {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 5.4, 8), darkAluMat);
     pole.position.set(lx, 2.7, 23.4);
     scene.add(pole);
@@ -2005,10 +2005,10 @@ function buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors) {
   });
 
   const carSpecs = [
-    { x: -12.6, z: 26.2, col: '#dce2e8' },
-    { x: -7.0, z: 26.4, col: '#3b5169' },
-    { x: 1.4, z: 26.2, col: '#b83b3b' },
-    { x: 15.4, z: 26.3, col: '#2f5e46' },
+    { x: -15.4, z: 26.3, col: '#2f5e46' },
+    { x: -1.4, z: 26.2, col: '#b83b3b' },
+    { x: 7.0, z: 26.4, col: '#3b5169' },
+    { x: 12.6, z: 26.2, col: '#dce2e8' },
   ];
   const carGlassMat = new THREE.MeshStandardMaterial({ color: '#273545', roughness: 0.2, metalness: 0.4 });
   const tireMat = new THREE.MeshStandardMaterial({ color: '#181b1f', roughness: 0.9 });
@@ -2046,8 +2046,8 @@ function buildShoppingBasketsAndCarts(scene, addObstacle, entCenterX) {
   const chromeMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.22, metalness: 0.85 });
   const standMat = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.35, metalness: 0.7 });
 
-  // 店内側・出入口左横に買い物カゴ積み上げスタンド
-  const bx = entCenterX - 3.1;
+  // 店内側・出入口右横に買い物カゴ積み上げスタンド
+  const bx = entCenterX + 3.1;
   const basketGroup = new THREE.Group();
   basketGroup.position.set(bx, 0, 17.1);
   scene.add(basketGroup);
@@ -2067,8 +2067,8 @@ function buildShoppingBasketsAndCarts(scene, addObstacle, entCenterX) {
   }
   addObstacle(bx - 0.35, bx + 0.35, 16.7, 17.5);
 
-  // 風除室左側にショッピングカート3台連結列
-  const cx = entCenterX - 1.9;
+  // 風除室右側にショッピングカート3台連結列
+  const cx = entCenterX + 1.9;
   for (let c = 0; c < 3; c++) {
     const cg = new THREE.Group();
     cg.position.set(cx, 0, 18.85 + c * 0.44);
