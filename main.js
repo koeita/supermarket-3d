@@ -180,13 +180,13 @@ const resultRecycled = document.getElementById('result-recycled');
  * ========================================================= */
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#cce2f5');
-scene.fog = new THREE.Fog('#dbe8f4', 28, 64);
+scene.fog = new THREE.Fog('#dbe8f4', 36, 88);
 
 const camera = new THREE.PerspectiveCamera(
   66,
   window.innerWidth / window.innerHeight,
   0.08,
-  90
+  110
 );
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -426,7 +426,7 @@ function resetGame() {
     createBoxEntity(productId, basePos);
   });
 
-  playerObject.position.set(0.65, EYE_HEIGHT, -5.65);
+  playerObject.position.set(0.75, EYE_HEIGHT, -7.6);
   playerObject.rotation.set(0, 0.25, 0);
   camera.rotation.set(0, 0, 0);
 
@@ -820,7 +820,7 @@ function updateMovement(dt) {
   if (keys.right) tmpMove.add(tmpRight);
   if (keys.left) tmpMove.sub(tmpRight);
 
-  const speed = state.pushingCart ? 3.1 : state.holdingBox ? 3.6 : 4.3;
+  const speed = state.pushingCart ? 3.45 : state.holdingBox ? 3.9 : 4.6;
   let movedDist = 0;
 
   if (tmpMove.lengthSq() > 0) {
@@ -966,8 +966,9 @@ function updateBoxesAndAnimations(dt) {
   const cPos = state.cart ? state.cart.group.position : null;
   curtainStrips.forEach((strip) => {
     let targetAngle = 0;
+    const curtainZ = strip.z !== undefined ? strip.z : -6.0;
     const checkActor = (ax, az) => {
-      const dz = az - -4.0;
+      const dz = az - curtainZ;
       const dx = Math.abs(ax - strip.x);
       if (Math.abs(dz) < 0.75 && dx < 0.55) {
         const push = (1 - Math.abs(dz) / 0.75) * 0.65;

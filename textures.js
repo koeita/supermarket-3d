@@ -1092,3 +1092,296 @@ export function makeShutterTexture() {
 
   return toTexture(c);
 }
+
+/* =========================================================
+ * 11. 独立部門ゾーン専用 床タイル・ゲート看板・作業室窓テクスチャ
+ * ========================================================= */
+
+// 青果部門：温かみのある木目調フローリングタイル
+export function makeProduceFloorTexture(repeatX = 5, repeatY = 7) {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#c89e6c';
+  ctx.fillRect(0, 0, size, size);
+
+  const planks = 6;
+  const ph = size / planks;
+  for (let row = 0; row < planks; row++) {
+    const shade = ((row * 11) % 5) - 2;
+    ctx.fillStyle = `rgb(${202 + shade * 6}, ${160 + shade * 5}, ${112 + shade * 4})`;
+    ctx.fillRect(0, row * ph, size, ph - 2);
+
+    // 木目スジ
+    for (let g = 0; g < 18; g++) {
+      ctx.fillStyle = g % 2 === 0 ? 'rgba(110, 70, 32, 0.1)' : 'rgba(255, 240, 215, 0.08)';
+      ctx.fillRect(0, row * ph + Math.random() * ph, size, 1.8);
+    }
+
+    // 板の縦継ぎ目（千鳥配置）
+    const jointX = ((row * 173 + 90) % size);
+    ctx.fillStyle = 'rgba(72, 46, 20, 0.35)';
+    ctx.fillRect(jointX, row * ph, 2, ph);
+    ctx.fillRect(0, (row + 1) * ph - 2, size, 2);
+  }
+
+  return toTexture(c, repeatX, repeatY);
+}
+
+// お惣菜・ベーカリー部門：暖色テラコッタ調タイル
+export function makeDeliFloorTexture(repeatX = 6, repeatY = 4.5) {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#c98e68';
+  ctx.fillRect(0, 0, size, size);
+
+  const cells = 4;
+  const step = size / cells;
+  for (let r = 0; r < cells; r++) {
+    for (let col = 0; col < cells; col++) {
+      const d = ((r * 5 + col * 9) % 5) - 2;
+      ctx.fillStyle = `rgb(${204 + d * 5}, ${148 + d * 4}, ${110 + d * 3})`;
+      ctx.fillRect(col * step + 2, r * step + 2, step - 4, step - 4);
+    }
+  }
+  for (let i = 0; i < 2000; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(95,48,22,0.08)' : 'rgba(255,235,215,0.09)';
+    ctx.fillRect(Math.random() * size, Math.random() * size, 2.5, 2.5);
+  }
+  ctx.strokeStyle = 'rgba(125, 82, 54, 0.55)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i <= cells; i++) {
+    const p = i * step;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  return toTexture(c, repeatX, repeatY);
+}
+
+// 鮮魚・精肉部門：清潔感あるブルーグレー衛生タイル
+export function makeFreshFloorTexture(repeatX = 6, repeatY = 4.5) {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#d3dfe7';
+  ctx.fillRect(0, 0, size, size);
+
+  const cells = 4;
+  const step = size / cells;
+  for (let r = 0; r < cells; r++) {
+    for (let col = 0; col < cells; col++) {
+      const d = ((r * 3 + col * 7) % 3) - 1;
+      ctx.fillStyle = `rgb(${212 + d * 4}, ${224 + d * 4}, ${233 + d * 4})`;
+      ctx.fillRect(col * step + 2, r * step + 2, step - 4, step - 4);
+    }
+  }
+  for (let i = 0; i < 1800; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(85,112,135,0.09)' : 'rgba(255,255,255,0.18)';
+    ctx.fillRect(Math.random() * size, Math.random() * size, 2, 2);
+  }
+  ctx.strokeStyle = 'rgba(128, 150, 168, 0.55)';
+  ctx.lineWidth = 2.5;
+  for (let i = 0; i <= cells; i++) {
+    const p = i * step;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  return toTexture(c, repeatX, repeatY);
+}
+
+// 日配・冷凍部門：クールなライトグレー・アイス目地タイル
+export function makeDairyFloorTexture(repeatX = 5, repeatY = 7) {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#dfe6ec';
+  ctx.fillRect(0, 0, size, size);
+
+  const cells = 4;
+  const step = size / cells;
+  for (let r = 0; r < cells; r++) {
+    for (let col = 0; col < cells; col++) {
+      const d = ((r * 7 + col * 5) % 3) - 1;
+      ctx.fillStyle = `rgb(${224 + d * 3}, ${231 + d * 3}, ${238 + d * 3})`;
+      ctx.fillRect(col * step + 1.5, r * step + 1.5, step - 3, step - 3);
+    }
+  }
+  ctx.strokeStyle = 'rgba(130, 160, 185, 0.5)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= cells; i++) {
+    const p = i * step;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  return toTexture(c, repeatX, repeatY);
+}
+
+// 会計・レジゾーン：落ち着いたライトベージュ系タイル
+export function makeCheckoutFloorTexture(repeatX = 12, repeatY = 4) {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#e5ded0';
+  ctx.fillRect(0, 0, size, size);
+
+  const cells = 4;
+  const step = size / cells;
+  for (let r = 0; r < cells; r++) {
+    for (let col = 0; col < cells; col++) {
+      const d = ((r * 5 + col * 11) % 3) - 1;
+      ctx.fillStyle = `rgb(${228 + d * 3}, ${221 + d * 3}, ${207 + d * 3})`;
+      ctx.fillRect(col * step + 1.5, r * step + 1.5, step - 3, step - 3);
+    }
+  }
+  ctx.strokeStyle = 'rgba(160, 150, 134, 0.45)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= cells; i++) {
+    const p = i * step;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  return toTexture(c, repeatX, repeatY);
+}
+
+// 独立部門の大型ゲート看板（アーチ・吊り看板用）
+export function makeZoneGateSignTexture(jpTitle, enSub, bgHex, accentHex) {
+  const c = document.createElement('canvas');
+  c.width = 768;
+  c.height = 176;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // 上下アクセント帯
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(0, 0, c.width, 12);
+  ctx.fillRect(0, c.height - 16, c.width, 16);
+
+  // 左右デコライン
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.fillRect(20, 26, 8, c.height - 56);
+  ctx.fillRect(c.width - 28, 26, 8, c.height - 56);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 54px "Noto Sans JP", sans-serif';
+  ctx.fillText(jpTitle, c.width / 2, 72);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.86)';
+  ctx.font = '600 22px "Roboto Mono", "Noto Sans JP", sans-serif';
+  ctx.fillText(enSub, c.width / 2, 128);
+
+  return toTexture(c);
+}
+
+// 奥の作業室覗き窓（鮮魚・精肉加工室 / お惣菜キッチン風）
+export function makeKitchenWindowTexture(title, tintHex = '#e6f2fa') {
+  const c = document.createElement('canvas');
+  c.width = 640;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+
+  // 奥のタイル壁（白系クリーンルーム）
+  ctx.fillStyle = tintHex;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // 奥の白タイルグリッド
+  ctx.strokeStyle = 'rgba(100, 120, 140, 0.25)';
+  ctx.lineWidth = 2;
+  for (let x = 0; x < c.width; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, c.height);
+    ctx.stroke();
+  }
+  for (let y = 0; y < c.height; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(c.width, y);
+    ctx.stroke();
+  }
+
+  // 奥のステンレス作業台シルエット
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(24, 176, c.width - 48, 22);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(36, 198, c.width - 72, 58);
+
+  // 上部吊り棚・レンジフードシルエット
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(60, 0, c.width - 120, 46);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(60, 44, c.width - 120, 6);
+
+  // ガラス面の斜めハイライト反射
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.beginPath();
+  ctx.moveTo(80, 0);
+  ctx.lineTo(180, 0);
+  ctx.lineTo(110, c.height);
+  ctx.lineTo(10, c.height);
+  ctx.closePath();
+  ctx.fill();
+
+  // 中央下部の半透明すりガラス帯＋ラベル
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  ctx.fillRect(0, 118, c.width, 40);
+  ctx.fillStyle = '#1e293b';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 22px "Noto Sans JP", sans-serif';
+  ctx.fillText(title, c.width / 2, 138);
+
+  // サッシ外枠
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5, 5, c.width - 10, c.height - 10);
+
+  return toTexture(c);
+}
