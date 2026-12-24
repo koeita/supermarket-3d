@@ -1121,8 +1121,17 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
 /* =========================================================
  * 共通ヘルパー：品出し対象区画の登録（全部門什器共通）
  * ========================================================= */
-const sharedSlotMarkerGeo = new THREE.RingGeometry(0.085, 0.125, 4);
+const sharedSlotMarkerGeo = new THREE.RingGeometry(0.058, 0.086, 4);
 sharedSlotMarkerGeo.rotateZ(Math.PI / 4);
+
+function linspace(start, end, count) {
+  if (count <= 1) return [(start + end) / 2];
+  const arr = [];
+  for (let i = 0; i < count; i++) {
+    arr.push(start + (i / (count - 1)) * (end - start));
+  }
+  return arr;
+}
 
 function registerCustomShelfZone({ scene, shelfZones, productId, popMesh, hitBox, slotList }) {
   const prod = PRODUCTS[productId];
@@ -1289,23 +1298,22 @@ function buildMeatSeafoodZone(scene, addObstacle, shelfZones) {
   wGuard.position.set(0, 1.0, 0.44);
   wallCase.add(wGuard);
 
-  // 奥列に既存陳列、手前列に補充空きスロット（左半分:fish 4個 / 右半分:pork 4個）
+  // 奥列に既存陳列、手前列に補充空きスロット（左半分:fish 10個 / 右半分:pork 10個）
   const fishProd = PRODUCTS.fish;
   const porkProd = PRODUCTS.pork;
   const beefProd = PRODUCTS.beef;
 
-  // 奥列の既存パック陳列（各7個）
-  for (let i = 0; i < 7; i++) {
-    const fx = -3.35 + (i / 6) * 2.95;
+  // 奥列の既存パック陳列（各10個・ぎっしり配列）
+  linspace(-3.36, -0.26, 10).forEach((fx) => {
     const fItem = createProductMesh('fish');
     fItem.position.set(fx, 0.895, -0.2);
     wallCase.add(fItem);
-
-    const px = 0.4 + (i / 6) * 2.95;
+  });
+  linspace(0.26, 3.36, 10).forEach((px) => {
     const pItem = createProductMesh('pork');
     pItem.position.set(px, 0.895, -0.2);
     wallCase.add(pItem);
-  }
+  });
 
   // 奥壁ケースのPOPサイン（鮮魚 / 精肉）
   const fishPop = new THREE.Mesh(
@@ -1328,7 +1336,7 @@ function buildMeatSeafoodZone(scene, addObstacle, shelfZones) {
     productId: 'fish',
     popMesh: fishPop,
     hitBox: { x: -12.6, y: 0.95, z: -5.3, w: 3.4, h: 1.1, d: 1.05 },
-    slotList: [-13.7, -12.95, -12.2, -11.45].map((sx) => ({ x: sx, y: 0.895, z: -5.12, rotY: 0 })),
+    slotList: linspace(-14.16, -11.06, 10).map((sx) => ({ x: sx, y: 0.895, z: -5.12, rotY: 0 })),
   });
 
   registerCustomShelfZone({
@@ -1337,7 +1345,7 @@ function buildMeatSeafoodZone(scene, addObstacle, shelfZones) {
     productId: 'pork',
     popMesh: porkPop,
     hitBox: { x: -9.0, y: 0.95, z: -5.3, w: 3.4, h: 1.1, d: 1.05 },
-    slotList: [-10.15, -9.4, -8.65, -7.9].map((sx) => ({ x: sx, y: 0.895, z: -5.12, rotY: 0 })),
+    slotList: linspace(-10.54, -7.44, 10).map((sx) => ({ x: sx, y: 0.895, z: -5.12, rotY: 0 })),
   });
 
   addObstacle(-14.45, -7.15, -5.88, -4.8);
@@ -1370,15 +1378,14 @@ function buildMeatSeafoodZone(scene, addObstacle, shelfZones) {
   iPop.position.set(0, 1.35, 0);
   island.add(iPop);
 
-  // 奥側・中央列は既存陳列、手前列（Z=-2.05付近）に空き4スロット
-  for (let i = 0; i < 8; i++) {
-    const tx = -1.58 + (i / 7) * 3.16;
+  // 奥側・中央列は既存陳列（各12個）、手前列（Z=-2.04付近）に空き12スロット
+  linspace(-1.72, 1.72, 12).forEach((tx) => {
     [-0.36, 0].forEach((tz) => {
       const bItem = createProductMesh('beef');
       bItem.position.set(tx, 0.875, tz);
       island.add(bItem);
     });
-  }
+  });
 
   registerCustomShelfZone({
     scene,
@@ -1386,7 +1393,7 @@ function buildMeatSeafoodZone(scene, addObstacle, shelfZones) {
     productId: 'beef',
     popMesh: iPop,
     hitBox: { x: -9.8, y: 0.95, z: -2.4, w: 4.05, h: 1.15, d: 1.35 },
-    slotList: [-11.0, -10.2, -9.4, -8.6].map((sx) => ({ x: sx, y: 0.875, z: -2.04, rotY: 0 })),
+    slotList: linspace(-11.52, -8.08, 12).map((sx) => ({ x: sx, y: 0.875, z: -2.04, rotY: 0 })),
   });
 
   addObstacle(-11.86, -7.74, -3.1, -1.7);
@@ -1459,17 +1466,16 @@ function buildDeliBakeryZone(scene, addObstacle, shelfZones) {
   sneezeGuard.position.set(0, 1.04, 0.4);
   wallCounter.add(sneezeGuard);
 
-  // 奥壁ホットデリカ：既存陳列（奥列）＋空き4スロット（手前列）
+  // 奥壁ホットデリカ：既存陳列（奥列20個）＋空き20スロット（手前列）
   const friedProd = PRODUCTS.fried;
   const bentoProd = PRODUCTS.bento;
   const breadProd = PRODUCTS.bread;
 
-  for (let i = 0; i < 12; i++) {
-    const tx = -3.1 + (i / 11) * 6.2;
+  linspace(-3.3, 3.3, 20).forEach((tx) => {
     const pack = createProductMesh('fried');
     pack.position.set(tx, 0.895, -0.18);
     wallCounter.add(pack);
-  }
+  });
 
   const friedPop = new THREE.Mesh(
     new THREE.BoxGeometry(1.6, 0.34, 0.04),
@@ -1484,11 +1490,11 @@ function buildDeliBakeryZone(scene, addObstacle, shelfZones) {
     productId: 'fried',
     popMesh: friedPop,
     hitBox: { x: 10.8, y: 0.96, z: -5.3, w: 7.2, h: 1.1, d: 1.05 },
-    slotList: [8.4, 10.0, 11.6, 13.2].map((sx) => ({ x: sx, y: 0.895, z: -5.12, rotY: 0 })),
+    slotList: linspace(7.5, 14.1, 20).map((sx) => ({ x: sx, y: 0.895, z: -5.12, rotY: 0 })),
   });
   addObstacle(7.15, 14.45, -5.88, -4.8);
 
-  // 中央アイランド1：お弁当平台（X:+8.2, Z:-2.4：手作り弁当）
+  // 中央アイランド1：お弁当平台（X:+8.2, Z:-2.4：手作り弁当 10個）
   const bentoTable = new THREE.Group();
   bentoTable.position.set(8.2, 0, -2.4);
   scene.add(bentoTable);
@@ -1510,12 +1516,11 @@ function buildDeliBakeryZone(scene, addObstacle, shelfZones) {
   bPop.position.set(0, 1.28, 0);
   bentoTable.add(bPop);
 
-  for (let i = 0; i < 6; i++) {
-    const bx = -1.1 + (i / 5) * 2.2;
+  linspace(-1.32, 1.32, 10).forEach((bx) => {
     const box = createProductMesh('bento');
     box.position.set(bx, 0.85, -0.3);
     bentoTable.add(box);
-  }
+  });
 
   registerCustomShelfZone({
     scene,
@@ -1523,11 +1528,11 @@ function buildDeliBakeryZone(scene, addObstacle, shelfZones) {
     productId: 'bento',
     popMesh: bPop,
     hitBox: { x: 8.2, y: 0.92, z: -2.4, w: 3.1, h: 1.1, d: 1.35 },
-    slotList: [7.15, 7.85, 8.55, 9.25].map((sx) => ({ x: sx, y: 0.85, z: -2.08, rotY: 0 })),
+    slotList: linspace(6.88, 9.52, 10).map((sx) => ({ x: sx, y: 0.85, z: -2.08, rotY: 0 })),
   });
   addObstacle(6.65, 9.75, -3.08, -1.72);
 
-  // 中央アイランド2：ベーカリー木製パン台（X:+12.4, Z:-2.4：焼きたてパン）
+  // 中央アイランド2：ベーカリー木製パン台（X:+12.4, Z:-2.4：焼きたてパン 12個）
   const breadTable = new THREE.Group();
   breadTable.position.set(12.4, 0, -2.4);
   scene.add(breadTable);
@@ -1545,15 +1550,19 @@ function buildDeliBakeryZone(scene, addObstacle, shelfZones) {
   breadTable.add(breadPop);
 
   const basketMat = new THREE.MeshStandardMaterial({ color: '#c49a6c', roughness: 0.8 });
+  const breadSlotList = [];
   [-0.55, 0.55].forEach((px) => {
     const basket = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.14, 0.96), basketMat);
     basket.position.set(px, 0.87, 0);
     breadTable.add(basket);
-    // 奥側2個は既存パン、手前側2個（計4個）を補充スロットに
-    [-0.18, 0.18].forEach((dx) => {
+    // 奥1列（3個）は既存パン、手前2列（各3個＝6個×2カゴ＝計12個）を補充スロットに
+    [-0.25, 0, 0.25].forEach((dx) => {
       const loaf = createProductMesh('bread');
-      loaf.position.set(px + dx, 0.945, -0.22);
+      loaf.position.set(px + dx, 0.945, -0.28);
       breadTable.add(loaf);
+      [0.02, 0.28].forEach((dz) => {
+        breadSlotList.push({ x: 12.4 + px + dx, y: 0.945, z: -2.4 + dz, rotY: 0 });
+      });
     });
   });
 
@@ -1563,7 +1572,7 @@ function buildDeliBakeryZone(scene, addObstacle, shelfZones) {
     productId: 'bread',
     popMesh: breadPop,
     hitBox: { x: 12.4, y: 0.95, z: -2.4, w: 2.3, h: 1.15, d: 1.35 },
-    slotList: [11.67, 12.03, 12.77, 13.13].map((sx) => ({ x: sx, y: 0.945, z: -2.18, rotY: 0 })),
+    slotList: breadSlotList,
   });
   addObstacle(11.25, 13.55, -3.08, -1.72);
 }
@@ -1649,7 +1658,7 @@ function buildDairyFrozenZone(scene, addObstacle, shelfZones) {
     ['#fee2e2', '#dc2626', '#ea580c'], // ハム・ベーコン・ちくわ
   ];
 
-  // 棚4段のうち下段・上段に既存商品、中段(sy=0.90)の手前列を品出しスロット（前半:milk 4個 / 後半:yogurt 4個）
+  // 棚4段のうち下段・上段に既存商品（32列びっしり）、中段(sy=0.90)の手前列を品出しスロット（前半:milk 16個 / 後半:yogurt 16個）
   shelfYs.forEach((sy, rowIdx) => {
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(caseD - 0.12, 0.035, caseLen - 0.12), steelMat);
     shelf.position.set(0.02, sy, 0);
@@ -1659,9 +1668,9 @@ function buildDairyFrozenZone(scene, addObstacle, shelfZones) {
     subLed.position.set(-0.26, sy - 0.022, 0);
     g.add(subLed);
 
-    const cols = 16;
+    const cols = 32;
     for (let i = 0; i < cols; i++) {
-      const pz = -caseLen / 2 + 0.3 + (i / (cols - 1)) * (caseLen - 0.6);
+      const pz = -caseLen / 2 + 0.24 + (i / (cols - 1)) * (caseLen - 0.48);
       const pid = pz < 0 ? 'milk' : 'yogurt';
       if (rowIdx !== 1) {
         const item = createProductMesh(pid);
@@ -1699,7 +1708,7 @@ function buildDairyFrozenZone(scene, addObstacle, shelfZones) {
     productId: 'milk',
     popMesh: milkPop,
     hitBox: { x: caseX - 0.08, y: 1.15, z: caseZ - 2.1, w: 0.95, h: 1.9, d: 4.0 },
-    slotList: [4.1, 4.9, 5.7, 6.5].map((sz) => ({ x: caseX - 0.16, y: shelfYs[1] + 0.022, z: sz, rotY: -Math.PI / 2 })),
+    slotList: linspace(3.5, 7.15, 16).map((sz) => ({ x: caseX - 0.16, y: shelfYs[1] + 0.022, z: sz, rotY: -Math.PI / 2 })),
   });
 
   registerCustomShelfZone({
@@ -1708,15 +1717,15 @@ function buildDairyFrozenZone(scene, addObstacle, shelfZones) {
     productId: 'yogurt',
     popMesh: yogPop,
     hitBox: { x: caseX - 0.08, y: 1.15, z: caseZ + 2.1, w: 0.95, h: 1.9, d: 4.0 },
-    slotList: [8.3, 9.1, 9.9, 10.7].map((sz) => ({ x: caseX - 0.16, y: shelfYs[1] + 0.022, z: sz, rotY: -Math.PI / 2 })),
+    slotList: linspace(7.65, 11.3, 16).map((sz) => ({ x: caseX - 0.16, y: shelfYs[1] + 0.022, z: sz, rotY: -Math.PI / 2 })),
   });
 
   addObstacle(caseX - caseD / 2 - 0.04, caseX + caseD / 2 + 0.06, caseZ - caseLen / 2 - 0.04, caseZ + caseLen / 2 + 0.04);
 
-  // 中央アイランド：平型冷凍ショーケース × 2台（冷凍ギョーザ / バニラアイス）
+  // 中央アイランド：平型冷凍ショーケース × 2台（冷凍ギョーザ 10個 / バニラアイス 12個）
   const freezerConfigs = [
-    { z: 3.9, productId: 'gyoza', title: '冷凍食品・ギョーザ' },
-    { z: 8.5, productId: 'icecream', title: 'アイスクリーム特売' },
+    { z: 3.9, productId: 'gyoza', title: '冷凍食品・ギョーザ', count: 10 },
+    { z: 8.5, productId: 'icecream', title: 'アイスクリーム特売', count: 12 },
   ];
   const fzBodyMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.4, metalness: 0.15 });
   const fzTrimMat = new THREE.MeshStandardMaterial({ color: '#0369a1', roughness: 0.45 });
@@ -1739,12 +1748,12 @@ function buildDairyFrozenZone(scene, addObstacle, shelfZones) {
     trim.position.y = 0.84;
     fg.add(trim);
 
-    // 東側列（+X）は既存陳列、西側列（-X）に4個の空きスロットを配置
-    for (let iz = 0; iz < 5; iz++) {
+    // 東側列（+X）は既存陳列、西側列（-X）に空きスロットをぎっしり配置
+    linspace(-1.14, 1.14, cfg.count).forEach((dz) => {
       const p = createProductMesh(cfg.productId);
-      p.position.set(0.32, 0.845, -0.96 + iz * 0.48);
+      p.position.set(0.32, 0.845, dz);
       fg.add(p);
-    }
+    });
 
     const lid = new THREE.Mesh(new THREE.BoxGeometry(w - 0.14, 0.02, d - 0.14), glassMat);
     lid.position.y = 0.94;
@@ -1763,7 +1772,7 @@ function buildDairyFrozenZone(scene, addObstacle, shelfZones) {
       productId: cfg.productId,
       popMesh: pop,
       hitBox: { x: 10.6, y: 0.96, z: cfg.z, w: w + 0.15, h: 1.15, d: d + 0.12 },
-      slotList: [-0.9, -0.3, 0.3, 0.9].map((dz) => ({ x: 10.28, y: 0.85, z: cfg.z + dz, rotY: 0 })),
+      slotList: linspace(-1.14, 1.14, cfg.count).map((dz) => ({ x: 10.28, y: 0.85, z: cfg.z + dz, rotY: 0 })),
     });
 
     addObstacle(10.6 - w / 2 - 0.05, 10.6 + w / 2 + 0.05, cfg.z - d / 2 - 0.05, cfg.z + d / 2 + 0.05);
@@ -1826,7 +1835,7 @@ function buildProduceZone(scene, addObstacle, shelfZones) {
   wCanopy.position.set(0, 2.05, 0);
   wallVeg.add(wCanopy);
 
-  // 左壁傾斜野菜ケース：上段は既存陳列、下段中央に空き4スロット（veg）
+  // 左壁傾斜野菜ケース：上段は既存陳列（24個）、下段に空き24スロット（veg）
   const vegProd = PRODUCTS.veg;
   const vegShelfBottom = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, wLen - 0.16), woodMat);
   vegShelfBottom.position.set(0.02, 0.78, 0);
@@ -1836,13 +1845,12 @@ function buildProduceZone(scene, addObstacle, shelfZones) {
   vegShelfTop.position.set(0.0, 1.32, 0);
   wallVeg.add(vegShelfTop);
 
-  for (let i = 0; i < 14; i++) {
-    const pz = -wLen / 2 + 0.4 + (i / 13) * (wLen - 0.8);
+  linspace(-wLen / 2 + 0.34, wLen / 2 - 0.34, 24).forEach((pz) => {
     const vItem = createProductMesh('veg');
     vItem.position.set(0.08, 1.34, pz);
     vItem.rotation.y = Math.PI / 2;
     wallVeg.add(vItem);
-  }
+  });
 
   const vegPop = new THREE.Mesh(
     new THREE.BoxGeometry(0.04, 0.36, 2.4),
@@ -1857,15 +1865,15 @@ function buildProduceZone(scene, addObstacle, shelfZones) {
     productId: 'veg',
     popMesh: vegPop,
     hitBox: { x: -14.42, y: 1.15, z: 7.3, w: 0.98, h: 1.85, d: wLen },
-    slotList: [5.2, 6.6, 8.0, 9.4].map((sz) => ({ x: -14.32, y: 0.805, z: sz, rotY: Math.PI / 2 })),
+    slotList: linspace(7.3 - wLen / 2 + 0.34, 7.3 + wLen / 2 - 0.34, 24).map((sz) => ({ x: -14.32, y: 0.805, z: sz, rotY: Math.PI / 2 })),
   });
   addObstacle(-15.05, -14.0, 7.3 - wLen / 2 - 0.05, 7.3 + wLen / 2 + 0.05);
 
-  // 中央アイランド：木製青果平台ワゴン × 3台（cabbage / apple / orange）
+  // 中央アイランド：木製青果平台ワゴン × 3台（cabbage 10個 / apple 12個 / orange 10個）
   const produceConfigs = [
-    { z: 2.8, productId: 'cabbage', title: '旬の葉物・キャベツ' },
-    { z: 6.3, productId: 'apple', title: '完熟りんご特売' },
-    { z: 9.8, productId: 'orange', title: '有田みかん特売' },
+    { z: 2.8, productId: 'cabbage', title: '旬の葉物・キャベツ', cols: 5 },
+    { z: 6.3, productId: 'apple', title: '完熟りんご特売', cols: 6 },
+    { z: 9.8, productId: 'orange', title: '有田みかん特売', cols: 5 },
   ];
 
   produceConfigs.forEach((cfg) => {
@@ -1880,20 +1888,30 @@ function buildProduceZone(scene, addObstacle, shelfZones) {
     table.receiveShadow = true;
     g.add(table);
 
-    // 3つのコンテナ（北・南コンテナは既存陳列、中央コンテナに空き4スロット）
+    // 3つのコンテナ（北・南コンテナは既存陳列2列びっしり、中央コンテナに空き2列スロット）
+    const xs = linspace(-0.52, 0.52, cfg.cols);
+    const zRows = [-0.12, 0.12];
+    const wagonSlots = [];
+
     [-0.6, 0, 0.6].forEach((dz) => {
       const crate = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.14, 0.54), crateGreen);
       crate.position.set(0, 0.85, dz);
       g.add(crate);
 
       if (dz !== 0) {
-        for (let i = 0; i < 6; i++) {
-          const ix = -0.45 + (i % 3) * 0.45;
-          const iz = dz - 0.12 + Math.floor(i / 3) * 0.24;
-          const fruit = createProductMesh(cfg.productId);
-          fruit.position.set(ix, 0.92, iz);
-          g.add(fruit);
-        }
+        zRows.forEach((rz) => {
+          xs.forEach((ix) => {
+            const fruit = createProductMesh(cfg.productId);
+            fruit.position.set(ix, 0.92, dz + rz);
+            g.add(fruit);
+          });
+        });
+      } else {
+        zRows.forEach((rz) => {
+          xs.forEach((ix) => {
+            wagonSlots.push({ x: -10.7 + ix, y: 0.922, z: cfg.z + rz, rotY: 0 });
+          });
+        });
       }
     });
 
@@ -1911,7 +1929,7 @@ function buildProduceZone(scene, addObstacle, shelfZones) {
       productId: cfg.productId,
       popMesh: pop,
       hitBox: { x: -10.7, y: 0.95, z: cfg.z, w: 1.66, h: 1.15, d: 2.1 },
-      slotList: [-0.45, -0.15, 0.15, 0.45].map((dx) => ({ x: -10.7 + dx, y: 0.922, z: cfg.z, rotY: 0 })),
+      slotList: wagonSlots,
     });
 
     addObstacle(-11.54, -9.86, cfg.z - 1.05, cfg.z + 1.05);
@@ -2068,33 +2086,27 @@ function buildGroceryZone(scene, addObstacle, shelfZones) {
     pop.position.set(frontX - faceDirX * 0.08, height + 0.22, zCenter);
     scene.add(pop);
 
-    // 最下段・最上段に既存陳列（中段の手前列が欠品＝補充対象）
-    const decoCount = widthZ > 5.0 ? 10 : 6;
+    // 最下段・最上段に既存陳列（中段の手前列が欠品＝補充対象：幅に応じて12個または24個びっしり）
+    const faceCount = widthZ > 5.0 ? 24 : 12;
+    const zPositions = linspace(zStart + 0.24, zEnd - 0.24, faceCount);
+
     [shelfLevels[0], shelfLevels[2]].forEach((sy) => {
-      for (let i = 0; i < decoCount; i++) {
-        const t = (i + 0.5) / decoCount;
-        const pz = zStart + 0.22 + t * (widthZ - 0.44);
+      zPositions.forEach((pz) => {
         const item = createProductMesh(productId);
         item.position.set(gondolaX + faceDirX * 0.32, sy + 0.02, pz);
         item.rotation.y = faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2;
         scene.add(item);
-      }
+      });
     });
 
-    // 中段（目線の高さ）に4個の空きスロットを配置
+    // 中段（目線の高さ）に棚いっぱいの空きスロット（12個または24個）を配置
     const sy = shelfLevels[1];
-    const slotList = [];
-    const span = Math.min(3.0, widthZ - 0.7);
-    for (let i = 0; i < 4; i++) {
-      const t = (i + 0.5) / 4;
-      const pz = zCenter - span / 2 + t * span;
-      slotList.push({
-        x: gondolaX + faceDirX * 0.33,
-        y: sy + 0.021,
-        z: pz,
-        rotY: faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2,
-      });
-    }
+    const slotList = zPositions.map((pz) => ({
+      x: gondolaX + faceDirX * 0.33,
+      y: sy + 0.021,
+      z: pz,
+      rotY: faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2,
+    }));
 
     registerCustomShelfZone({
       scene,
@@ -2735,17 +2747,17 @@ function buildBackyardRack(scene, addObstacle, rackSlots) {
     scene.add(beam);
   });
 
-  // 5列 × 上下2段 ＝ グロッサリー全10品目の在庫箱を整理配置
+  // 5列 × 上下2段 ＝ グロッサリー全10品目の在庫箱（長い棚の6品目は2箱横並び＝計16箱）
   const columns = [
-    { x: -2.37, top: 'greentea', bot: 'cereal' },
-    { x: -1.18, top: 'chips', bot: 'choco' },
-    { x: 0.0, top: 'noodle', bot: 'pasta' },
-    { x: 1.18, top: 'curry', bot: 'beer' },
-    { x: 2.37, top: 'water', bot: 'tissue' },
+    { x: -2.37, top: 'greentea', topBoxes: 1, bot: 'cereal', botBoxes: 2 },
+    { x: -1.18, top: 'chips', topBoxes: 1, bot: 'choco', botBoxes: 2 },
+    { x: 0.0, top: 'noodle', topBoxes: 1, bot: 'pasta', botBoxes: 2 },
+    { x: 1.18, top: 'curry', topBoxes: 1, bot: 'beer', botBoxes: 2 },
+    { x: 2.37, top: 'water', topBoxes: 2, bot: 'tissue', botBoxes: 2 },
   ];
   const topBoxMat = new THREE.MeshStandardMaterial({ color: '#b4895c', roughness: 0.85 });
 
-  columns.forEach(({ x, top, bot }) => {
+  columns.forEach(({ x, top, topBoxes, bot, botBoxes }) => {
     const pTop = PRODUCTS[top];
     const pBot = PRODUCTS[bot];
     const tex = makeSignTexture(pTop.shortName, `下段：${pBot.shortName}`, pTop.color, '#ffffff');
@@ -2756,8 +2768,15 @@ function buildBackyardRack(scene, addObstacle, rackSlots) {
     sign.position.set(x, 2.42, rackZ + 0.46);
     scene.add(sign);
 
-    rackSlots.push({ productId: top, basePos: new THREE.Vector3(x, shelfYs[1] + 0.025, rackZ + 0.08) });
-    rackSlots.push({ productId: bot, basePos: new THREE.Vector3(x, shelfYs[0] + 0.025, rackZ + 0.08) });
+    const topOffsets = topBoxes === 2 ? [-0.26, 0.26] : [0];
+    topOffsets.forEach((dx) => {
+      rackSlots.push({ productId: top, basePos: new THREE.Vector3(x + dx, shelfYs[1] + 0.025, rackZ + 0.08) });
+    });
+
+    const botOffsets = botBoxes === 2 ? [-0.26, 0.26] : [0];
+    botOffsets.forEach((dx) => {
+      rackSlots.push({ productId: bot, basePos: new THREE.Vector3(x + dx, shelfYs[0] + 0.025, rackZ + 0.08) });
+    });
 
     const reserve = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.34, 0.44), topBoxMat);
     reserve.position.set(x, shelfYs[2] + 0.195, rackZ);
@@ -3029,8 +3048,8 @@ function buildDepartmentBackyards(scene, addObstacle, rackSlots, recycleHitMeshe
     scene.add(face);
   });
 
-  // 共通ヘルパー：サイドバックヤード用スチール在庫ラック（4品目収納・X向き）
-  function addSideStockRack({ x, z, faceDirX, productIds, headerTitle, accentHex }) {
+  // 共通ヘルパー：サイドバックヤード用スチール在庫ラック（4品目＋下段追加箱収納・X向き）
+  function addSideStockRack({ x, z, faceDirX, productIds, bottomExtras = [], headerTitle, accentHex }) {
     const rackD = 0.88;
     const rackLen = 3.2;
     const rackH = 2.15;
@@ -3079,6 +3098,14 @@ function buildDepartmentBackyards(scene, addObstacle, rackSlots, recycleHitMeshe
       rackSlots.push({
         productId: pid,
         basePos: new THREE.Vector3(x + faceDirX * 0.06, 1.045, z + zOffsets[idx]),
+        rotY: faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2,
+      });
+    });
+    // 下段（y = 0.265）に追加の補充箱を配置
+    bottomExtras.forEach(({ productId: pid, slotIdx }) => {
+      rackSlots.push({
+        productId: pid,
+        basePos: new THREE.Vector3(x + faceDirX * 0.06, 0.265, z + zOffsets[slotIdx]),
         rotY: faceDirX > 0 ? Math.PI / 2 : -Math.PI / 2,
       });
     });
@@ -3134,8 +3161,9 @@ function buildDepartmentBackyards(scene, addObstacle, rackSlots, recycleHitMeshe
   deliSign.position.set(11.5, 2.25, -6.5);
   scene.add(deliSign);
   [
-    { productId: 'fried', x: 10.6 },
-    { productId: 'bento', x: 11.5 },
+    { productId: 'fried', x: 10.45 },
+    { productId: 'fried', x: 11.1 },
+    { productId: 'bento', x: 11.75 },
     { productId: 'bread', x: 12.4 },
   ].forEach(({ productId, x }) => {
     rackSlots.push({
@@ -3159,10 +3187,11 @@ function buildDepartmentBackyards(scene, addObstacle, rackSlots, recycleHitMeshe
     x: -18.85, z: -3.6, w: 1.95, d: 2.8, doorFace: '+x',
     title: '青果 保冷庫', tempText: '+5.0°C', accentHex: '#16a34a',
   });
-  // 青果在庫ラック（4品目：新鮮葉物・キャベツ・りんご・有田みかん）
+  // 青果在庫ラック（4品目＋葉物2箱目＝計5箱）
   addSideStockRack({
     x: -19.25, z: 0.2, faceDirX: 1,
     productIds: ['veg', 'cabbage', 'apple', 'orange'],
+    bottomExtras: [{ productId: 'veg', slotIdx: 0 }],
     headerTitle: '青果 補充ラック', accentHex: '#16a34a',
   });
   // 野菜洗浄シンク＆選別作業台

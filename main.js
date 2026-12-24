@@ -256,6 +256,8 @@ const state = {
   holdRecoil: 0,
   targetInfo: null,
   highlightedMeshes: [],
+  isPrimaryHeld: false,
+  autoStockCooldown: 0,
 };
 
 const keys = {
@@ -285,9 +287,11 @@ function createBoxEntity(productId, initialBasePos, rotY = 0) {
   mesh.receiveShadow = true;
 
   const initQuat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
+  const qty = PRODUCTS[productId]?.boxQty || ITEMS_PER_BOX;
   const box = {
     productId,
-    remaining: ITEMS_PER_BOX,
+    remaining: qty,
+    capacity: qty,
     isEmpty: false,
     location: 'rack',
     cartSlotIndex: -1,
@@ -426,6 +430,8 @@ function resetGame() {
   state.flyingRecycles = [];
   state.noticeTimer = 0;
   state.holdRecoil = 0;
+  state.isPrimaryHeld = false;
+  state.autoStockCooldown = 0;
   hudNotice.classList.add('hidden');
 
   state.cart = createCartEntity(dynamicRoot);
@@ -470,7 +476,8 @@ function updateHUD() {
     hudHolding.textContent = '空箱';
   } else {
     const prod = PRODUCTS[state.holdingBox.productId];
-    hudHolding.textContent = `${prod.shortName || prod.name} ${state.holdingBox.remaining}/${ITEMS_PER_BOX}`;
+    const maxQty = state.holdingBox.capacity || prod.boxQty || ITEMS_PER_BOX;
+    hudHolding.textContent = `${prod.shortName || prod.name} ${state.holdingBox.remaining}/${maxQty}`;
   }
 
   hudPushingBadge.classList.toggle('hidden', !state.pushingCart);
@@ -564,7 +571,15 @@ function evaluateTarget() {
 
   if (hits.length > 0) {
     let picked = hits[0];
-    if (state.holdingBox) {
+    if (!state.holdingBox) {
+      // 台車の大型当たり判定ボックスが手前でヒットしても、視線上に台車上の箱があれば箱を優先
+      if (picked.object.userData.interactType === 'cart') {
+        const cartBoxHit = hits.find(
+          (h) => h.object.userData.interactType === 'box' && h.object.userData.box.location === 'cart'
+        );
+        if (cartBoxHit) picked = cartBoxHit;
+      }
+    } else {
       const boxHit = picked.object.userData.interactType === 'box' ? picked.object.userData.box : null;
       if (boxHit && boxHit.location === 'cart') {
         picked = { object: state.cart.hitMesh, distance: picked.distance };
@@ -618,7 +633,7 @@ function evaluateTarget() {
         } else {
           const emptyCount = zone.slots.filter((s) => !s.occupied).length;
           promptText = emptyCount > 0
-            ? `[左クリック] ${prod.shortName}を陳列 (残 ${held.remaining})`
+            ? `[左クリック / 長押し] ${prod.shortName}を陳列 (残 ${held.remaining})`
             : `${prod.shortName}区画は補充済み`;
         }
         applyHighlight(zone.popMesh);
@@ -1086,6 +1101,8 @@ controls.addEventListener('lock', () => {
 
 controls.addEventListener('unlock', () => {
   keys.forward = keys.backward = keys.left = keys.right = false;
+  state.isPrimaryHeld = false;
+  state.autoStockCooldown = 0;
   if (!state.completed) {
     hudEl.classList.add('hidden');
     startOverlay.classList.remove('hidden');
@@ -1143,10 +1160,36 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('mousedown', (e) => {
   if (!controls.isLocked) return;
   if (e.button === 0) {
+    const canHoldStock = Boolean(
+      state.holdingBox &&
+      !state.holdingBox.isEmpty &&
+      !state.pushingCart &&
+      state.targetInfo &&
+      state.targetInfo.type === 'shelf' &&
+      state.targetInfo.zone.productId === state.holdingBox.productId
+    );
     handlePrimaryAction();
+    if (canHoldStock) {
+      state.isPrimaryHeld = true;
+      state.autoStockCooldown = 0.22;
+    } else {
+      state.isPrimaryHeld = false;
+    }
   } else if (e.button === 2) {
     handleDropBoxToFloor();
   }
+});
+
+window.addEventListener('mouseup', (e) => {
+  if (e.button === 0) {
+    state.isPrimaryHeld = false;
+    state.autoStockCooldown = 0;
+  }
+});
+
+window.addEventListener('blur', () => {
+  state.isPrimaryHeld = false;
+  state.autoStockCooldown = 0;
 });
 
 window.addEventListener('contextmenu', (e) => {
@@ -1195,7 +1238,28 @@ function animate(now) {
   updateMovement(dt);
   if (state.cart) state.cart.group.updateMatrixWorld(true);
   updateBoxesAndAnimations(dt);
+  dynamicRoot.updateMatrixWorld(true);
   evaluateTarget();
+
+  // 左クリック長押しによる連続陳列
+  if (
+    state.isPrimaryHeld &&
+    controls.isLocked &&
+    !state.completed &&
+    !state.pushingCart &&
+    state.holdingBox &&
+    !state.holdingBox.isEmpty &&
+    state.targetInfo &&
+    state.targetInfo.type === 'shelf' &&
+    state.targetInfo.zone.productId === state.holdingBox.productId &&
+    state.targetInfo.zone.slots.some((s) => !s.occupied)
+  ) {
+    state.autoStockCooldown -= dt;
+    if (state.autoStockCooldown <= 0) {
+      handlePrimaryAction();
+      state.autoStockCooldown = 0.1;
+    }
+  }
 
   renderer.render(scene, camera);
 }

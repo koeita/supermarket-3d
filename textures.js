@@ -3,7 +3,7 @@ import * as THREE from 'three';
 /* =========================================================
  * 商品マスタ定義（日本のスーパー実在風・オリジナルブランド）
  * ========================================================= */
-export const ITEMS_PER_BOX = 4;
+export const ITEMS_PER_BOX = 12;
 
 export const DEPARTMENTS = {
   grocery: {
@@ -61,6 +61,7 @@ export const PRODUCTS = {
     id: 'greentea',
     dept: 'grocery',
     shape: 'pet',
+    boxQty: 12,
     name: '緑茶',
     fullName: '京仕立て 濃い緑茶',
     shortName: '濃い緑茶',
@@ -80,6 +81,7 @@ export const PRODUCTS = {
     id: 'chips',
     dept: 'grocery',
     shape: 'bag',
+    boxQty: 12,
     name: 'ポテトチップス',
     fullName: 'うすしお ポテトチップス',
     shortName: 'ポテチ',
@@ -99,6 +101,7 @@ export const PRODUCTS = {
     id: 'noodle',
     dept: 'grocery',
     shape: 'cup',
+    boxQty: 12,
     name: 'カップ麺',
     fullName: '特製しょうゆ カップ麺',
     shortName: 'カップ麺',
@@ -118,6 +121,7 @@ export const PRODUCTS = {
     id: 'curry',
     dept: 'grocery',
     shape: 'flatbox',
+    boxQty: 12,
     name: 'カレールウ',
     fullName: '熟成スパイス カレールウ',
     shortName: 'カレールウ',
@@ -137,6 +141,7 @@ export const PRODUCTS = {
     id: 'water',
     dept: 'grocery',
     shape: 'pet_large',
+    boxQty: 12,
     name: '天然水',
     fullName: 'アルプス天然水',
     shortName: '天然水 2L',
@@ -156,6 +161,7 @@ export const PRODUCTS = {
     id: 'cereal',
     dept: 'grocery',
     shape: 'tallbox',
+    boxQty: 12,
     name: 'グラノーラ',
     fullName: 'フルーツグラノーラ',
     shortName: 'グラノーラ',
@@ -175,6 +181,7 @@ export const PRODUCTS = {
     id: 'choco',
     dept: 'grocery',
     shape: 'flatbox',
+    boxQty: 12,
     name: 'チョコレート',
     fullName: '濃厚ミルクチョコレート',
     shortName: 'チョコ菓子',
@@ -194,6 +201,7 @@ export const PRODUCTS = {
     id: 'pasta',
     dept: 'grocery',
     shape: 'tallbox',
+    boxQty: 12,
     name: 'パスタ',
     fullName: 'イタリア産 スパゲティ',
     shortName: 'パスタ 500g',
@@ -213,6 +221,7 @@ export const PRODUCTS = {
     id: 'beer',
     dept: 'grocery',
     shape: 'can',
+    boxQty: 12,
     name: '缶ビール',
     fullName: '一番仕込 缶ビール',
     shortName: '缶ビール',
@@ -232,6 +241,7 @@ export const PRODUCTS = {
     id: 'tissue',
     dept: 'grocery',
     shape: 'tissue',
+    boxQty: 12,
     name: 'ティッシュ',
     fullName: 'やわらか BOXティッシュ',
     shortName: 'ティッシュ',
@@ -253,6 +263,7 @@ export const PRODUCTS = {
     id: 'veg',
     dept: 'produce',
     shape: 'vegbag',
+    boxQty: 12,
     name: '葉物野菜',
     fullName: '朝採れ ほうれん草パック',
     shortName: '新鮮葉物',
@@ -272,6 +283,7 @@ export const PRODUCTS = {
     id: 'cabbage',
     dept: 'produce',
     shape: 'sphere_veg',
+    boxQty: 10,
     name: 'キャベツ',
     fullName: '高原産 春キャベツ',
     shortName: 'キャベツ',
@@ -291,6 +303,7 @@ export const PRODUCTS = {
     id: 'apple',
     dept: 'produce',
     shape: 'fruit_red',
+    boxQty: 12,
     name: 'りんご',
     fullName: '青森産 完熟サンふじ',
     shortName: 'りんご',
@@ -310,6 +323,7 @@ export const PRODUCTS = {
     id: 'orange',
     dept: 'produce',
     shape: 'fruit_orange',
+    boxQty: 10,
     name: 'みかん',
     fullName: '和歌山 有田みかん',
     shortName: '有田みかん',
@@ -331,6 +345,7 @@ export const PRODUCTS = {
     id: 'fish',
     dept: 'fresh',
     shape: 'tray_fish',
+    boxQty: 10,
     name: 'お刺身',
     fullName: '本日のお刺身盛合せ',
     shortName: '刺身パック',
@@ -350,6 +365,7 @@ export const PRODUCTS = {
     id: 'pork',
     dept: 'fresh',
     shape: 'tray_meat',
+    boxQty: 10,
     name: '豚肉',
     fullName: '国産 豚ロース薄切り',
     shortName: '国産豚肉',
@@ -369,6 +385,7 @@ export const PRODUCTS = {
     id: 'beef',
     dept: 'fresh',
     shape: 'tray_beef',
+    boxQty: 12,
     name: '国産牛肉',
     fullName: '特選 黒毛和牛ロース',
     shortName: '国産牛肉',
@@ -390,6 +407,7 @@ export const PRODUCTS = {
     id: 'fried',
     dept: 'deli',
     shape: 'deli_pack',
+    boxQty: 10,
     name: '唐揚げ',
     fullName: '特製 若鶏醤油唐揚げ',
     shortName: '唐揚げ惣菜',
@@ -409,6 +427,7 @@ export const PRODUCTS = {
     id: 'bento',
     dept: 'deli',
     shape: 'bento',
+    boxQty: 10,
     name: 'お弁当',
     fullName: '店内手作り 幕の内弁当',
     shortName: '手作り弁当',
@@ -428,6 +447,7 @@ export const PRODUCTS = {
     id: 'bread',
     dept: 'deli',
     shape: 'bread',
+    boxQty: 12,
     name: '焼きたてパン',
     fullName: '窯出し バターロール',
     shortName: '焼きたてパン',
@@ -449,6 +469,7 @@ export const PRODUCTS = {
     id: 'milk',
     dept: 'dairy',
     shape: 'carton',
+    boxQty: 16,
     name: '牛乳',
     fullName: '北海道 特選牛乳',
     shortName: '特選牛乳',
@@ -468,6 +489,7 @@ export const PRODUCTS = {
     id: 'yogurt',
     dept: 'dairy',
     shape: 'tub',
+    boxQty: 16,
     name: 'ヨーグルト',
     fullName: '生乳100% ヨーグルト',
     shortName: 'ヨーグルト',
@@ -487,6 +509,7 @@ export const PRODUCTS = {
     id: 'gyoza',
     dept: 'dairy',
     shape: 'freezer_bag',
+    boxQty: 10,
     name: '冷凍ギョーザ',
     fullName: 'パリッと羽根つき 焼餃子',
     shortName: '冷凍ギョーザ',
@@ -506,6 +529,7 @@ export const PRODUCTS = {
     id: 'icecream',
     dept: 'dairy',
     shape: 'ice_cup',
+    boxQty: 12,
     name: 'アイス',
     fullName: '濃厚バニラ カップアイス',
     shortName: 'バニラアイス',
@@ -1294,6 +1318,7 @@ export function makeBoxSideTexture(product, isTop = false) {
   const dept = DEPARTMENTS[product.dept] || DEPARTMENTS.grocery;
   const baseHex = dept.boxBase || '#ba8f60';
   const darkHex = dept.boxDark || '#5c3c1b';
+  const qty = product.boxQty || ITEMS_PER_BOX;
 
   // 部門ごとの箱地色（クラフト段ボール／青果コンテナ／発泡保冷／番重／冷蔵クレート）
   ctx.fillStyle = baseHex;
@@ -1324,7 +1349,7 @@ export function makeBoxSideTexture(product, isTop = false) {
 
     ctx.fillStyle = '#1f2933';
     ctx.font = '700 17px "Noto Sans JP", sans-serif';
-    ctx.fillText(`${dept.shortName}  入数 ${ITEMS_PER_BOX}`, 145, 82);
+    ctx.fillText(`${dept.shortName}  入数 ${qty}`, 145, 82);
     for (let x = 44; x < 244; x += 5) {
       ctx.fillRect(x, 104, (x % 3) + 1, 20);
     }
@@ -1340,7 +1365,7 @@ export function makeBoxSideTexture(product, isTop = false) {
     ctx.fillText(product.shortName, c.width / 2, 164);
 
     ctx.font = '700 24px "Roboto Mono", "Noto Sans JP", sans-serif';
-    ctx.fillText(`${product.sub}  入数 ${ITEMS_PER_BOX}`, c.width / 2, 218);
+    ctx.fillText(`${product.sub}  入数 ${qty}`, c.width / 2, 218);
 
     // 部門タグ（左上）
     ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
