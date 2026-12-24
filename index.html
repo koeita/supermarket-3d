@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUPERMARKET STOCKING 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-root" aria-label="3Dスーパーマーケット画面"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hud hidden" aria-live="polite">
+    <div class="hud-panel hud-top-left">
+      <div class="hud-row">
+        <span class="hud-label">陳列</span>
+        <span class="hud-value mono" id="hud-stocked">0 / 24</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="hud-progress-bar"></div>
+      </div>
+      <div class="hud-row hud-row-sub">
+        <span class="hud-label">経過</span>
+        <span class="hud-value mono" id="hud-timer">00:00</span>
+      </div>
+    </div>
+
+    <div class="hud-panel hud-top-right">
+      <div class="hud-row">
+        <span class="hud-label">台車</span>
+        <span class="hud-value mono" id="hud-cart">0 / 6</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">保持</span>
+        <span class="hud-value" id="hud-holding">なし</span>
+      </div>
+      <div class="hud-badge hidden" id="hud-pushing-badge">台車操作中</div>
+    </div>
+
+    <div id="crosshair" class="crosshair" aria-hidden="true"></div>
+
+    <div class="hud-bottom">
+      <div id="hud-notice" class="hud-notice hidden"></div>
+      <div id="hud-prompt" class="hud-prompt hidden"></div>
+    </div>
+  </div>
+
+  <!-- 開始・一時停止オーバーレイ -->
+  <div id="start-overlay" class="overlay">
+    <div class="overlay-card">
+      <div class="overlay-kicker mono">SHIFT 01 / STOCKING</div>
+      <h1 class="overlay-title">スーパー品出しバイト</h1>
+      <div class="key-list">
+        <div class="key-item"><kbd class="mono">WASD</kbd><span>移動</span></div>
+        <div class="key-item"><kbd class="mono">Mouse</kbd><span>視点</span></div>
+        <div class="key-item"><kbd class="mono">左クリック</kbd><span>持つ・積む・陳列・回収</span></div>
+        <div class="key-item"><kbd class="mono">E</kbd><span>台車を押す / 停める</span></div>
+        <div class="key-item"><kbd class="mono">右クリック</kbd><span>箱を足元に置く</span></div>
+        <div class="key-item"><kbd class="mono">Esc</kbd><span>一時停止</span></div>
+      </div>
+      <button id="start-btn" class="primary-btn" type="button">シフト開始</button>
+    </div>
+  </div>
+
+  <!-- シフト完了リザルト -->
+  <div id="result-overlay" class="overlay hidden">
+    <div class="overlay-card">
+      <div class="overlay-kicker mono">SHIFT COMPLETE</div>
+      <h2 class="overlay-title">品出し完了</h2>
+      <div class="result-grid">
+        <div class="result-cell">
+          <div class="result-label">所要時間</div>
+          <div class="result-value mono" id="result-time">00:00</div>
+        </div>
+        <div class="result-cell">
+          <div class="result-label">陳列数</div>
+          <div class="result-value mono" id="result-stocked">24 / 24</div>
+        </div>
+        <div class="result-cell">
+          <div class="result-label">空箱回収</div>
+          <div class="result-value mono" id="result-recycled">0</div>
+        </div>
+      </div>
+      <button id="restart-btn" class="primary-btn" type="button">もう一度シフトに入る</button>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
