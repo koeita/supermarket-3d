@@ -966,19 +966,34 @@ function updateBoxesAndAnimations(dt) {
   const cPos = state.cart ? state.cart.group.position : null;
   curtainStrips.forEach((strip) => {
     let targetAngle = 0;
+    const axis = strip.axis || 'z';
     const curtainZ = strip.z !== undefined ? strip.z : -6.0;
+    const curtainX = strip.x !== undefined ? strip.x : 0;
     const checkActor = (ax, az) => {
-      const dz = az - curtainZ;
-      const dx = Math.abs(ax - strip.x);
-      if (Math.abs(dz) < 0.75 && dx < 0.55) {
-        const push = (1 - Math.abs(dz) / 0.75) * 0.65;
-        targetAngle = dz >= 0 ? -push : push;
+      if (axis === 'x') {
+        const dx = ax - curtainX;
+        const dz = Math.abs(az - curtainZ);
+        if (Math.abs(dx) < 0.75 && dz < 0.55) {
+          const push = (1 - Math.abs(dx) / 0.75) * 0.65;
+          targetAngle = dx >= 0 ? push : -push;
+        }
+      } else {
+        const dz = az - curtainZ;
+        const dx = Math.abs(ax - curtainX);
+        if (Math.abs(dz) < 0.75 && dx < 0.55) {
+          const push = (1 - Math.abs(dz) / 0.75) * 0.65;
+          targetAngle = dz >= 0 ? -push : push;
+        }
       }
     };
     checkActor(pPos.x, pPos.z);
     if (cPos) checkActor(cPos.x, cPos.z);
     strip.angle = THREE.MathUtils.lerp(strip.angle, targetAngle, 1 - Math.exp(-8 * dt));
-    strip.pivot.rotation.x = strip.angle;
+    if (axis === 'x') {
+      strip.pivot.rotation.z = strip.angle;
+    } else {
+      strip.pivot.rotation.x = strip.angle;
+    }
   });
 
   // 自動ドア開閉アニメーション（人感センサー反応）

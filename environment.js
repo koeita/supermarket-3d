@@ -29,6 +29,7 @@ import {
   makeCheckoutFloorTexture,
   makeZoneGateSignTexture,
   makeKitchenWindowTexture,
+  makeColdRoomDoorTexture,
 } from './textures.js';
 
 export const BOX_SIZE = { w: 0.44, h: 0.28, d: 0.36 };
@@ -231,8 +232,8 @@ export function createCartEntity(dynamicRoot) {
   };
   group.add(hitMesh);
 
-  // 初期位置：バックヤード台車定位置（売り場向き）
-  group.position.set(-2.2, 0, -8.6);
+  // 初期位置：グロッサリーバックヤード台車定位置（売り場向き）
+  group.position.set(-2.0, 0, -8.6);
   group.rotation.y = Math.PI;
 
   dynamicRoot.add(group);
@@ -302,9 +303,17 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
     [5.0, 4.2, 15.0, '#fffef9', 1.5, 18],
     // 風除室（左手前）
     [-10.8, 3.1, 19.5, '#ffffff', 1.3, 12],
-    // バックヤード（寒色蛍光灯）
-    [-3.6, 4.0, -10.0, '#dcedff', 1.65, 16],
-    [3.6, 4.0, -10.0, '#dcedff', 1.65, 16],
+    // バックヤード全5部門＋東西連絡廊下（寒色蛍光灯）
+    [0.0, 4.0, -9.6, '#dcedff', 1.75, 16],      // グロッサリーBY
+    [-10.2, 4.0, -9.6, '#e2f3ff', 1.7, 16],     // 鮮魚・精肉加工室
+    [10.2, 4.0, -9.6, '#fff4e0', 1.7, 16],      // お惣菜・ベーカリー厨房
+    [-17.5, 4.0, -4.0, '#e8f5e9', 1.6, 16],     // 青果BY（北）
+    [-17.5, 4.0, 5.2, '#e8f5e9', 1.6, 16],      // 青果BY（南）
+    [17.5, 4.0, -4.0, '#e0f2fe', 1.6, 16],      // 日配・冷凍BY（北）
+    [17.5, 4.0, 5.2, '#e0f2fe', 1.6, 16],       // 日配・冷凍BY（南）
+    [-12.0, 4.0, -14.6, '#dcedff', 1.45, 15],   // 東西連絡廊下（西）
+    [0.0, 4.0, -14.6, '#dcedff', 1.45, 15],     // 東西連絡廊下（中央）
+    [12.0, 4.0, -14.6, '#dcedff', 1.45, 15],    // 東西連絡廊下（東）
   ];
   zoneLights.forEach(([x, y, z, color, intensity, dist]) => {
     const pt = new THREE.PointLight(color, intensity, dist, 1.5);
@@ -370,31 +379,89 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
   // 6. お会計・レジエリア：ソフトベージュタイル（右手前）
   addZoneFloor(-6.2, 14.96, 12.2, 17.96, makeCheckoutFloorTexture(13, 4), 0.46, '#b5aa98');
 
-  // バックヤード塗床（18m × 8m, X:-9..+9, Z:-14..-6）
-  const backFloor = new THREE.Mesh(
-    new THREE.PlaneGeometry(18, 8),
-    new THREE.MeshStandardMaterial({
-      map: makeBackyardFloorTexture(8, 4),
-      roughness: 0.72,
-      metalness: 0.04,
-    })
-  );
-  backFloor.rotation.x = -Math.PI / 2;
-  backFloor.position.set(0, 0, -10.0);
-  backFloor.receiveShadow = true;
-  scene.add(backFloor);
+  // コの字型バックヤード塗床（北ウイング 40×10m ＋ 西ウイング 5×16.8m ＋ 東ウイング 5×16.8m）
+  const backFloorMat = new THREE.MeshStandardMaterial({
+    map: makeBackyardFloorTexture(14, 4),
+    roughness: 0.72,
+    metalness: 0.04,
+  });
+  const backFloorWingMat = new THREE.MeshStandardMaterial({
+    map: makeBackyardFloorTexture(2.5, 7),
+    roughness: 0.72,
+    metalness: 0.04,
+  });
 
-  // バックヤード出入口のゼブラ安全テープ
+  const backFloorNorth = new THREE.Mesh(new THREE.PlaneGeometry(40, 10), backFloorMat);
+  backFloorNorth.rotation.x = -Math.PI / 2;
+  backFloorNorth.position.set(0, 0, -11.0);
+  backFloorNorth.receiveShadow = true;
+  scene.add(backFloorNorth);
+
+  const backFloorWest = new THREE.Mesh(new THREE.PlaneGeometry(5, 16.8), backFloorWingMat);
+  backFloorWest.rotation.x = -Math.PI / 2;
+  backFloorWest.position.set(-17.5, 0, 2.4);
+  backFloorWest.receiveShadow = true;
+  scene.add(backFloorWest);
+
+  const backFloorEast = new THREE.Mesh(new THREE.PlaneGeometry(5, 16.8), backFloorWingMat);
+  backFloorEast.rotation.x = -Math.PI / 2;
+  backFloorEast.position.set(17.5, 0, 2.4);
+  backFloorEast.receiveShadow = true;
+  scene.add(backFloorEast);
+
+  // 東西連絡廊下のガイドライン（Z = -14.6 を貫く緑の安全通路帯）
+  const corridorBand = new THREE.Mesh(
+    new THREE.PlaneGeometry(38.4, 1.4),
+    new THREE.MeshBasicMaterial({ color: '#476856', transparent: true, opacity: 0.35 })
+  );
+  corridorBand.rotation.x = -Math.PI / 2;
+  corridorBand.position.set(0, 0.004, -14.6);
+  scene.add(corridorBand);
+
+  // 各部門バックヤードの床ゾーン枠（視認性向上）
+  const addByZoneStrip = (xMin, xMax, zMin, zMax, hex) => {
+    const m = new THREE.MeshBasicMaterial({ color: hex });
+    const t = 0.06;
+    const w = xMax - xMin;
+    const d = zMax - zMin;
+    const cx = (xMin + xMax) / 2;
+    const cz = (zMin + zMax) / 2;
+    const mk = (gw, gd, px, pz) => {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(gw, gd), m);
+      p.rotation.x = -Math.PI / 2;
+      p.position.set(px, 0.006, pz);
+      scene.add(p);
+    };
+    mk(w, t, cx, zMin + t / 2);
+    mk(w, t, cx, zMax - t / 2);
+    mk(t, d, xMin + t / 2, cz);
+    mk(t, d, xMax - t / 2, cz);
+  };
+  addByZoneStrip(-19.8, -15.2, -13.0, 10.5, '#4ade80'); // 青果BY
+  addByZoneStrip(-14.8, -5.7, -13.0, -6.2, '#38bdf8');  // 鮮魚・精肉BY
+  addByZoneStrip(-5.3, 5.3, -13.0, -6.2, '#e2e8f0');    // グロッサリーBY
+  addByZoneStrip(5.7, 14.8, -13.0, -6.2, '#fbbf24');    // お惣菜・パンBY
+  addByZoneStrip(15.2, 19.8, -13.0, 10.5, '#60a5fa');   // 日配・冷凍BY
+
+  // バックヤード各出入口のゼブラ安全テープ
   const hazardMat = new THREE.MeshStandardMaterial({
     map: makeHazardStripeTexture(),
     roughness: 0.65,
   });
-  const doorwayHazard = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 0.28), hazardMat);
-  doorwayHazard.rotation.x = -Math.PI / 2;
-  doorwayHazard.position.set(0, 0.005, -6.0);
-  scene.add(doorwayHazard);
+  [
+    { w: 3.3, d: 0.28, x: 0, z: -6.0 },
+    { w: 1.6, d: 0.24, x: -6.0, z: -6.0 },
+    { w: 1.6, d: 0.24, x: 6.0, z: -6.0 },
+    { w: 0.24, d: 1.6, x: -15.0, z: 1.8 },
+    { w: 0.24, d: 1.6, x: 15.0, z: 1.8 },
+  ].forEach(({ w, d, x, z }) => {
+    const hz = new THREE.Mesh(new THREE.PlaneGeometry(w, d), hazardMat);
+    hz.rotation.x = -Math.PI / 2;
+    hz.position.set(x, 0.005, z);
+    scene.add(hz);
+  });
 
-  // バックヤード床の白線枠（台車定位置・空箱回収）
+  // グロッサリーバックヤード床の白線枠（台車定位置・空箱回収）
   const lineMat = new THREE.MeshBasicMaterial({ color: '#e2e8f0' });
   const addFloorBoxOutline = (cx, cz, w, d) => {
     const t = 0.045;
@@ -409,8 +476,8 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
     mk(t, d, cx - w / 2, cz);
     mk(t, d, cx + w / 2, cz);
   };
-  addFloorBoxOutline(-2.2, -8.6, 1.12, 1.52);
-  addFloorBoxOutline(6.4, -8.8, 1.38, 1.58);
+  addFloorBoxOutline(-2.0, -8.6, 1.12, 1.52);
+  addFloorBoxOutline(4.1, -8.8, 1.38, 1.58);
 
   /* ---- 3. 天井・LEDベースライト・空調・ダクト ---- */
   const ceilSales = new THREE.Mesh(
@@ -421,13 +488,21 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
   ceilSales.position.set(0, 4.8, 6.0);
   scene.add(ceilSales);
 
-  const ceilBack = new THREE.Mesh(
-    new THREE.PlaneGeometry(18, 8),
-    new THREE.MeshStandardMaterial({ color: '#c4ccd4', roughness: 0.94 })
-  );
-  ceilBack.rotation.x = Math.PI / 2;
-  ceilBack.position.set(0, 4.4, -10.0);
-  scene.add(ceilBack);
+  const ceilBackMat = new THREE.MeshStandardMaterial({ color: '#c4ccd4', roughness: 0.94 });
+  const ceilBackNorth = new THREE.Mesh(new THREE.PlaneGeometry(40, 10), ceilBackMat);
+  ceilBackNorth.rotation.x = Math.PI / 2;
+  ceilBackNorth.position.set(0, 4.4, -11.0);
+  scene.add(ceilBackNorth);
+
+  const ceilBackWest = new THREE.Mesh(new THREE.PlaneGeometry(5, 16.8), ceilBackMat);
+  ceilBackWest.rotation.x = Math.PI / 2;
+  ceilBackWest.position.set(-17.5, 4.4, 2.4);
+  scene.add(ceilBackWest);
+
+  const ceilBackEast = new THREE.Mesh(new THREE.PlaneGeometry(5, 16.8), ceilBackMat);
+  ceilBackEast.rotation.x = Math.PI / 2;
+  ceilBackEast.position.set(17.5, 4.4, 2.4);
+  scene.add(ceilBackEast);
 
   const frameWhite = new THREE.MeshStandardMaterial({ color: '#dce0e5', roughness: 0.4, metalness: 0.3 });
   const ledPanelMat = new THREE.MeshBasicMaterial({ color: '#fffef9' });
@@ -463,14 +538,14 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
     scene.add(ac);
   });
 
-  // バックヤード：露出ダクト＆逆富士型蛍光灯
+  // バックヤード：露出ダクト＆逆富士型蛍光灯（コの字型全体）
   const ductMat = new THREE.MeshStandardMaterial({ color: '#9ba3ac', roughness: 0.35, metalness: 0.65 });
-  const duct = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.32, 7.8), ductMat);
-  duct.position.set(-7.2, 4.22, -10.0);
-  scene.add(duct);
+  const ductMain = new THREE.Mesh(new THREE.BoxGeometry(38.0, 0.32, 0.54), ductMat);
+  ductMain.position.set(0, 4.22, -14.6);
+  scene.add(ductMain);
 
-  for (const lx of [-5.2, 0.0, 5.2]) {
-    for (const lz of [-8.2, -11.4]) {
+  for (const lx of [-17.5, -10.2, 0.0, 10.2, 17.5]) {
+    for (const lz of [-9.4, -14.6]) {
       const fixture = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.18), frameWhite);
       fixture.position.set(lx, 4.35, lz);
       scene.add(fixture);
@@ -479,6 +554,16 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
       scene.add(tube);
     }
   }
+  [-17.5, 17.5].forEach((wx) => {
+    for (const lz of [-3.2, 2.2, 7.6]) {
+      const fixture = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 1.7), frameWhite);
+      fixture.position.set(wx, 4.35, lz);
+      scene.add(fixture);
+      const tube = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 1.62), ledBackMat);
+      tube.position.set(wx, 4.3, lz);
+      scene.add(tube);
+    }
+  });
 
   /* ---- 4. 外壁・仕切り壁・バックヤード出入口 ---- */
   const salesWallMat = new THREE.MeshStandardMaterial({ color: '#f5f3ee', roughness: 0.85 });
@@ -499,75 +584,130 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
     return mesh;
   }
 
-  // 売り場左右外壁（X = -15, +15, Z: -6..+18）
-  addWall(0.24, 4.8, 24.2, -15.12, 2.4, 6.0, salesWallMat);
-  addWall(0.24, 4.8, 24.2, 15.12, 2.4, 6.0, salesWallMat);
+  // 売り場左右外壁（X = -15, +15, Z: -6..+18）※ Z:+1.0..+2.6 に青果/日配の専用通用口(幅1.6m)を開口
+  // 左壁（青果側）
+  addWall(0.24, 4.8, 7.0, -15.12, 2.4, -2.5, salesWallMat);
+  addWall(0.24, 4.8, 15.4, -15.12, 2.4, 10.3, salesWallMat);
+  addWall(0.24, 2.15, 1.6, -15.12, 3.725, 1.8, salesWallMat, false);
+  // 右壁（日配・冷凍側）
+  addWall(0.24, 4.8, 7.0, 15.12, 2.4, -2.5, salesWallMat);
+  addWall(0.24, 4.8, 15.4, 15.12, 2.4, 10.3, salesWallMat);
+  addWall(0.24, 2.15, 1.6, 15.12, 3.725, 1.8, salesWallMat, false);
 
-  // 左右壁の上部ボーダー＆巾木
+  // 左右壁の上部ボーダー＆巾木（通用口Z:+1.0..+2.6をまたぐ）
   [-14.96, 14.96].forEach((wx) => {
     const topBorder = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 24.0), darkWoodMat);
     topBorder.position.set(wx, 3.85, 6.0);
     scene.add(topBorder);
-    const bb = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 24.0), baseboardMat);
-    bb.position.set(wx, 0.05, 6.0);
-    scene.add(bb);
+    const bb1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 7.0), baseboardMat);
+    bb1.position.set(wx, 0.05, -2.5);
+    scene.add(bb1);
+    const bb2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 15.4), baseboardMat);
+    bb2.position.set(wx, 0.05, 10.3);
+    scene.add(bb2);
   });
 
-  // バックヤード外壁（X:-9..+9, Z:-14..-6）
-  addWall(18.4, 4.4, 0.24, 0, 2.2, -14.12, backWallMat);
-  addWall(0.24, 4.4, 8.2, -9.12, 2.2, -10.0, backWallMat);
-  addWall(0.24, 4.4, 8.2, 9.12, 2.2, -10.0, backWallMat);
+  // コの字型バックヤード外壁（北壁 Z=-16, 西壁 X=-20, 東壁 X=+20, 左右ウイング南壁 Z=+10.8）
+  addWall(40.48, 4.4, 0.24, 0, 2.2, -16.12, backWallMat);
+  addWall(0.24, 4.4, 27.04, -20.12, 2.2, -2.6, backWallMat);
+  addWall(0.24, 4.4, 27.04, 20.12, 2.2, -2.6, backWallMat);
+  addWall(5.12, 4.4, 0.24, -17.56, 2.2, 10.92, backWallMat);
+  addWall(5.12, 4.4, 0.24, 17.56, 2.2, 10.92, backWallMat);
 
-  // 売り場⇔バックヤード仕切り壁（Z = -6.0、中央 X:-1.7..+1.7 幅3.4m開口）
-  addWall(13.3, 4.8, 0.26, -8.35, 2.4, -6.0, salesWallMat);
-  addWall(13.3, 4.8, 0.26, 8.35, 2.4, -6.0, salesWallMat);
+  // 売り場⇔バックヤード仕切り壁（Z = -6.0）
+  // 開口3箇所：鮮魚・精肉通用口(X:-6.8..-5.2), 中央メイン通用口(X:-1.7..+1.7), お惣菜通用口(X:+5.2..+6.8)
+  addWall(8.2, 4.8, 0.26, -10.9, 2.4, -6.0, salesWallMat);
+  addWall(3.5, 4.8, 0.26, -3.45, 2.4, -6.0, salesWallMat);
+  addWall(3.5, 4.8, 0.26, 3.45, 2.4, -6.0, salesWallMat);
+  addWall(8.2, 4.8, 0.26, 10.9, 2.4, -6.0, salesWallMat);
+  // 各開口の上部垂れ壁
+  addWall(1.6, 2.15, 0.26, -6.0, 3.725, -6.0, salesWallMat, false);
   addWall(3.4, 2.15, 0.26, 0, 3.725, -6.0, salesWallMat, false);
+  addWall(1.6, 2.15, 0.26, 6.0, 3.725, -6.0, salesWallMat, false);
 
-  [-8.35, 8.35].forEach((wx) => {
-    const tPanel = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.56, 0.06), darkWoodMat);
-    tPanel.position.set(wx, 3.85, -5.85);
+  [
+    { x: -10.9, w: 8.1 },
+    { x: -3.45, w: 3.4 },
+    { x: 3.45, w: 3.4 },
+    { x: 10.9, w: 8.1 },
+  ].forEach(({ x, w }) => {
+    const tPanel = new THREE.Mesh(new THREE.BoxGeometry(w, 0.56, 0.06), darkWoodMat);
+    tPanel.position.set(x, 3.85, -5.85);
     scene.add(tPanel);
-    const wPanel = new THREE.Mesh(new THREE.BoxGeometry(13.2, 1.15, 0.04), woodMat);
-    wPanel.position.set(wx, 0.575, -5.86);
+    const wPanel = new THREE.Mesh(new THREE.BoxGeometry(w, 1.15, 0.04), woodMat);
+    wPanel.position.set(x, 0.575, -5.86);
     scene.add(wPanel);
   });
 
-  // バックヤード左右外側の角すり抜け防止
-  addObstacle(-15.5, -9.0, -14.5, -5.85);
-  addObstacle(9.0, 15.5, -14.5, -5.85);
+  // ---- バックヤード内部の間仕切り壁（5部門を明確に分けつつ、東西連絡廊下＆隣接開口で全連結） ----
+  const byPartMat = new THREE.MeshStandardMaterial({ color: '#bfc8d1', roughness: 0.85 });
 
-  // バックヤード出入口フレーム・案内板・ビニールのれん（Z = -6.0）
+  // 1) 東西連絡廊下との間仕切り（Z = -13.2）：各部門に幅2.4〜3.6mの広い開口＋垂れ壁＋部門サイン
+  // 青果BY(X:-20..-15): 開口 X:-19.2..-15.8 (3.4m)
+  addWall(0.8, 4.4, 0.2, -19.6, 2.2, -13.2, byPartMat);
+  addWall(0.8, 4.4, 0.2, -15.4, 2.2, -13.2, byPartMat);
+  addWall(3.4, 1.6, 0.2, -17.5, 3.6, -13.2, byPartMat, false);
+
+  // 鮮魚・精肉BY(X:-15..-5.5): 開口 X:-12.0..-8.4 (3.6m)
+  addWall(3.0, 4.4, 0.2, -13.5, 2.2, -13.2, byPartMat);
+  addWall(2.9, 4.4, 0.2, -6.95, 2.2, -13.2, byPartMat);
+  addWall(3.6, 1.6, 0.2, -10.2, 3.6, -13.2, byPartMat, false);
+
+  // グロッサリーBY(X:-5.5..+5.5): 中央壁 X:-3.1..+3.1（ラック裏）、左右に幅2.4m開口
+  addWall(6.2, 4.4, 0.2, 0.0, 2.2, -13.2, byPartMat);
+  addWall(2.4, 1.6, 0.2, -4.3, 3.6, -13.2, byPartMat, false);
+  addWall(2.4, 1.6, 0.2, 4.3, 3.6, -13.2, byPartMat, false);
+
+  // お惣菜・ベーカリーBY(X:+5.5..+15.0): 開口 X:+8.4..+12.0 (3.6m)
+  addWall(2.9, 4.4, 0.2, 6.95, 2.2, -13.2, byPartMat);
+  addWall(3.0, 4.4, 0.2, 13.5, 2.2, -13.2, byPartMat);
+  addWall(3.6, 1.6, 0.2, 10.2, 3.6, -13.2, byPartMat, false);
+
+  // 日配・冷凍BY(X:+15..+20): 開口 X:+15.8..+19.2 (3.4m)
+  addWall(0.8, 4.4, 0.2, 15.4, 2.2, -13.2, byPartMat);
+  addWall(0.8, 4.4, 0.2, 19.6, 2.2, -13.2, byPartMat);
+  addWall(3.4, 1.6, 0.2, 17.5, 3.6, -13.2, byPartMat, false);
+
+  // 2) 隣り合う部門バックヤード同士の縦仕切り壁（すべて幅2.8〜3.0mの連絡開口で直結！）
+  // X = -15.0（青果BY ↔ 鮮魚・精肉BY）：開口 Z:-10.8..-7.8 (3.0m)
+  addWall(0.2, 4.4, 2.4, -15.0, 2.2, -12.0, byPartMat);
+  addWall(0.2, 4.4, 1.8, -15.0, 2.2, -6.9, byPartMat);
+  addWall(0.2, 1.6, 3.0, -15.0, 3.6, -9.3, byPartMat, false);
+
+  // X = -5.5（鮮魚・精肉BY ↔ グロッサリーBY）：開口 Z:-10.4..-7.6 (2.8m)
+  addWall(0.2, 4.4, 2.8, -5.5, 2.2, -11.8, byPartMat);
+  addWall(0.2, 4.4, 1.6, -5.5, 2.2, -6.8, byPartMat);
+  addWall(0.2, 1.6, 2.8, -5.5, 3.6, -9.0, byPartMat, false);
+
+  // X = +5.5（グロッサリーBY ↔ お惣菜・ベーカリーBY）：開口 Z:-10.4..-7.6 (2.8m)
+  addWall(0.2, 4.4, 2.8, 5.5, 2.2, -11.8, byPartMat);
+  addWall(0.2, 4.4, 1.6, 5.5, 2.2, -6.8, byPartMat);
+  addWall(0.2, 1.6, 2.8, 5.5, 3.6, -9.0, byPartMat, false);
+
+  // X = +15.0（お惣菜・ベーカリーBY ↔ 日配・冷凍BY）：開口 Z:-10.8..-7.8 (3.0m)
+  addWall(0.2, 4.4, 2.4, 15.0, 2.2, -12.0, byPartMat);
+  addWall(0.2, 4.4, 1.8, 15.0, 2.2, -6.9, byPartMat);
+  addWall(0.2, 1.6, 3.0, 15.0, 3.6, -9.3, byPartMat, false);
+
+  // 廊下側＆部門間の頭上案内サイン（どこが何のバックヤードか一目瞭然）
+  [
+    { x: -17.5, z: -13.2, w: 2.6, title: '青果バックヤード', sub: 'PRODUCE BACKYARD', bg: '#166534', ac: '#86efac' },
+    { x: -10.2, z: -13.2, w: 2.8, title: '鮮魚・精肉 加工室', sub: 'SEAFOOD & MEAT PREP', bg: '#154360', ac: '#38bdf8' },
+    { x: 0.0, z: -13.2, w: 3.2, title: 'グロッサリー在庫倉庫', sub: 'GROCERY STOCKROOM', bg: '#1e2f3d', ac: '#facc15' },
+    { x: 10.2, z: -13.2, w: 2.8, title: 'お惣菜・ベーカリー厨房', sub: 'DELI & BAKERY KITCHEN', bg: '#7c2d12', ac: '#fbbf24' },
+    { x: 17.5, z: -13.2, w: 2.6, title: '日配・冷凍 保管庫', sub: 'DAIRY & FROZEN STORAGE', bg: '#0c4a6e', ac: '#60a5fa' },
+  ].forEach((s) => {
+    const mat = new THREE.MeshStandardMaterial({
+      map: makeSignTexture(s.title, s.sub, s.bg, '#ffffff', s.ac),
+      roughness: 0.45,
+    });
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.5, 0.24), mat);
+    sign.position.set(s.x, 3.18, s.z);
+    scene.add(sign);
+  });
+
+  // ---- 各バックヤード⇔売り場 出入口フレーム・サイン・ビニールのれん生成ヘルパー ----
   const frameMat = new THREE.MeshStandardMaterial({ color: '#454e58', roughness: 0.4, metalness: 0.55 });
-  const jambL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.68, 0.32), frameMat);
-  jambL.position.set(-1.7, 1.34, -6.0);
-  scene.add(jambL);
-  const jambR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.68, 0.32), frameMat);
-  jambR.position.set(1.7, 1.34, -6.0);
-  scene.add(jambR);
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.11, 0.32), frameMat);
-  lintel.position.set(0, 2.68, -6.0);
-  scene.add(lintel);
-
-  const backSign = new THREE.Mesh(
-    new THREE.BoxGeometry(2.5, 0.58, 0.06),
-    new THREE.MeshStandardMaterial({
-      map: makeSignTexture('バックヤード', '関係者以外立入禁止 / STAFF ONLY', '#1e2f3d', '#f8fafc', '#247347'),
-      roughness: 0.45,
-    })
-  );
-  backSign.position.set(0, 3.24, -5.83);
-  scene.add(backSign);
-
-  const salesExitSign = new THREE.Mesh(
-    new THREE.BoxGeometry(2.2, 0.5, 0.06),
-    new THREE.MeshStandardMaterial({
-      map: makeSignTexture('売り場出入口', '台車通行注意・一時停止', '#247347', '#ffffff', '#facc15'),
-      roughness: 0.45,
-    })
-  );
-  salesExitSign.position.set(0, 3.16, -6.16);
-  scene.add(salesExitSign);
-
   const stripMat = new THREE.MeshStandardMaterial({
     color: '#d8eef8',
     transparent: true,
@@ -577,18 +717,126 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const stripCount = 10;
-  const stripW = 3.24 / stripCount;
-  for (let i = 0; i < stripCount; i++) {
-    const pivot = new THREE.Group();
-    const sx = -1.62 + stripW * (i + 0.5);
-    pivot.position.set(sx, 2.62, -6.0);
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(stripW - 0.015, 2.35, 0.012), stripMat);
-    strip.position.y = -1.175;
-    pivot.add(strip);
-    scene.add(pivot);
-    curtainStrips.push({ pivot, x: sx, z: -6.0, angle: 0 });
+
+  function addBackyardDoorway({ axis, x, z, width, count, salesTitle, salesSub, backTitle, backSub, accent = '#247347' }) {
+    const h = 2.66;
+    if (axis === 'z') {
+      const jambL = new THREE.Mesh(new THREE.BoxGeometry(0.1, h, 0.32), frameMat);
+      jambL.position.set(x - width / 2, h / 2, z);
+      scene.add(jambL);
+      const jambR = new THREE.Mesh(new THREE.BoxGeometry(0.1, h, 0.32), frameMat);
+      jambR.position.set(x + width / 2, h / 2, z);
+      scene.add(jambR);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(width + 0.12, 0.1, 0.32), frameMat);
+      lintel.position.set(x, h, z);
+      scene.add(lintel);
+
+      const signW = Math.min(2.5, Math.max(1.5, width - 0.1));
+      const sSales = new THREE.Mesh(
+        new THREE.BoxGeometry(signW, 0.52, 0.06),
+        new THREE.MeshStandardMaterial({
+          map: makeSignTexture(salesTitle, salesSub, '#1e2f3d', '#f8fafc', accent),
+          roughness: 0.45,
+        })
+      );
+      sSales.position.set(x, 3.16, z + 0.17);
+      scene.add(sSales);
+
+      const sBack = new THREE.Mesh(
+        new THREE.BoxGeometry(signW, 0.48, 0.06),
+        new THREE.MeshStandardMaterial({
+          map: makeSignTexture(backTitle, backSub, accent, '#ffffff', '#facc15'),
+          roughness: 0.45,
+        })
+      );
+      sBack.position.set(x, 3.12, z - 0.17);
+      scene.add(sBack);
+
+      const usableW = width - 0.16;
+      const stripW = usableW / count;
+      for (let i = 0; i < count; i++) {
+        const pivot = new THREE.Group();
+        const sx = x - usableW / 2 + stripW * (i + 0.5);
+        pivot.position.set(sx, h - 0.06, z);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(stripW - 0.015, 2.35, 0.012), stripMat);
+        strip.position.y = -1.175;
+        pivot.add(strip);
+        scene.add(pivot);
+        curtainStrips.push({ pivot, axis: 'z', x: sx, z, angle: 0 });
+      }
+    } else {
+      const jambN = new THREE.Mesh(new THREE.BoxGeometry(0.32, h, 0.1), frameMat);
+      jambN.position.set(x, h / 2, z - width / 2);
+      scene.add(jambN);
+      const jambS = new THREE.Mesh(new THREE.BoxGeometry(0.32, h, 0.1), frameMat);
+      jambS.position.set(x, h / 2, z + width / 2);
+      scene.add(jambS);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, width + 0.12), frameMat);
+      lintel.position.set(x, h, z);
+      scene.add(lintel);
+
+      const inwardSign = x < 0 ? 1 : -1;
+      const sSales = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 0.48, 1.5),
+        new THREE.MeshStandardMaterial({
+          map: makeSignTexture(salesTitle, salesSub, '#1e2f3d', '#f8fafc', accent),
+          roughness: 0.45,
+        })
+      );
+      sSales.position.set(x + inwardSign * 0.17, 3.12, z);
+      scene.add(sSales);
+
+      const sBack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 0.48, 1.5),
+        new THREE.MeshStandardMaterial({
+          map: makeSignTexture(backTitle, backSub, accent, '#ffffff', '#facc15'),
+          roughness: 0.45,
+        })
+      );
+      sBack.position.set(x - inwardSign * 0.17, 3.12, z);
+      scene.add(sBack);
+
+      const usableW = width - 0.16;
+      const stripW = usableW / count;
+      for (let i = 0; i < count; i++) {
+        const pivot = new THREE.Group();
+        const sz = z - usableW / 2 + stripW * (i + 0.5);
+        pivot.position.set(x, h - 0.06, sz);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.012, 2.35, stripW - 0.015), stripMat);
+        strip.position.y = -1.175;
+        pivot.add(strip);
+        scene.add(pivot);
+        curtainStrips.push({ pivot, axis: 'x', x, z: sz, angle: 0 });
+      }
+    }
   }
+
+  // 売り場直結の5部門専用通用口（すべて通り抜け可能）
+  addBackyardDoorway({
+    axis: 'z', x: 0, z: -6.0, width: 3.4, count: 10,
+    salesTitle: 'グロッサリー倉庫', salesSub: '関係者以外立入禁止 / STAFF ONLY',
+    backTitle: '中央売り場出入口', backSub: '台車通行注意・一時停止', accent: '#247347',
+  });
+  addBackyardDoorway({
+    axis: 'z', x: -6.0, z: -6.0, width: 1.6, count: 5,
+    salesTitle: '鮮魚・精肉 加工室', salesSub: 'STAFF ONLY',
+    backTitle: '鮮魚・精肉 売り場口', backSub: '衛生管理・手洗い徹底', accent: '#0284c7',
+  });
+  addBackyardDoorway({
+    axis: 'z', x: 6.0, z: -6.0, width: 1.6, count: 5,
+    salesTitle: 'お惣菜・パン厨房', salesSub: 'STAFF ONLY',
+    backTitle: 'お惣菜 売り場口', backSub: '出来立て補充専用', accent: '#d97706',
+  });
+  addBackyardDoorway({
+    axis: 'x', x: -15.0, z: 1.8, width: 1.6, count: 5,
+    salesTitle: '青果バックヤード', salesSub: 'STAFF ONLY',
+    backTitle: '青果売り場口', backSub: '鮮度チェック・補充', accent: '#16a34a',
+  });
+  addBackyardDoorway({
+    axis: 'x', x: 15.0, z: 1.8, width: 1.6, count: 5,
+    salesTitle: '日配・冷凍 保管庫', salesSub: 'STAFF ONLY',
+    backTitle: '日配・冷凍 売り場口', backSub: '要冷蔵・素早く陳列', accent: '#0369a1',
+  });
 
   /* ---- 5. 独立7部門の構築 ---- */
   // 部門1: 鮮魚・精肉部門（左奥独立ブース）
@@ -606,10 +854,11 @@ export function buildSupermarketWorld({ scene, addObstacle, curtainStrips, shelf
   // 部門7: お客様用 出入口・風除室・前面ガラスファサード・店外駐車場
   buildFrontFacadeAndEntrance(scene, addObstacle, autoDoors);
 
-  /* ---- 6. バックヤード設備 ---- */
+  /* ---- 6. 部門別バックヤード設備（全5部門） ---- */
   buildBackyardRack(scene, addObstacle, rackSlots);
   recycleHitMesh = buildRecycleCage(scene, addObstacle);
   buildBackyardProps(scene, addObstacle);
+  buildDepartmentBackyards(scene, addObstacle);
 
   return { recycleHitMesh };
 }
@@ -707,25 +956,25 @@ function buildMeatSeafoodZone(scene, addObstacle) {
     bgHex: '#154360', accentHex: '#ef4444',
   });
 
-  // 奥壁：鮮魚＆精肉 加工室ガラス覗き窓（2面）
+  // 奥壁：鮮魚＆精肉 加工室ガラス覗き窓（2面・専用通用口X:-6.8..-5.2を避けて配置）
   const fishWin = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.4, 1.35),
+    new THREE.PlaneGeometry(3.2, 1.35),
     new THREE.MeshStandardMaterial({ map: makeKitchenWindowTexture('鮮魚加工室  FRESH FISH PREP', '#e0f2fe'), roughness: 0.25 })
   );
-  fishWin.position.set(-12.2, 2.15, -5.84);
+  fishWin.position.set(-12.6, 2.15, -5.84);
   scene.add(fishWin);
 
   const meatWin = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.4, 1.35),
+    new THREE.PlaneGeometry(3.2, 1.35),
     new THREE.MeshStandardMaterial({ map: makeKitchenWindowTexture('精肉加工室  MEAT CUTTING ROOM', '#fef2f2'), roughness: 0.25 })
   );
-  meatWin.position.set(-7.6, 2.15, -5.84);
+  meatWin.position.set(-8.8, 2.15, -5.84);
   scene.add(meatWin);
 
-  // 奥壁の大型平冷蔵ケース（左半分：鮮魚、右半分：精肉）
-  const wallCaseW = 8.8;
+  // 奥壁の大型平冷蔵ケース（左半分：鮮魚、右半分：精肉 ※X:-14.4..-7.2、右端に通用口スペース確保）
+  const wallCaseW = 7.2;
   const wallCase = new THREE.Group();
-  wallCase.position.set(-9.9, 0, -5.32);
+  wallCase.position.set(-10.8, 0, -5.32);
   scene.add(wallCase);
 
   const wBase = new THREE.Mesh(new THREE.BoxGeometry(wallCaseW, 0.84, 0.96), darkBase);
@@ -746,16 +995,16 @@ function buildMeatSeafoodZone(scene, addObstacle) {
   const fishMats = ['#bae6fd', '#7dd3fc', '#f8fafc', '#fb923c'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.3 }));
   const meatMats = ['#fca5a5', '#f87171', '#ef4444', '#fecaca'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.35 }));
   const trayGeo = new THREE.BoxGeometry(0.3, 0.055, 0.24);
-  for (let i = 0; i < 22; i++) {
-    const tx = -wallCaseW / 2 + 0.34 + (i / 21) * (wallCaseW - 0.68);
-    const mats = i < 11 ? fishMats : meatMats;
+  for (let i = 0; i < 18; i++) {
+    const tx = -wallCaseW / 2 + 0.34 + (i / 17) * (wallCaseW - 0.68);
+    const mats = i < 9 ? fishMats : meatMats;
     [-0.16, 0.16].forEach((tz, rIdx) => {
       const tray = new THREE.Mesh(trayGeo, mats[(i + rIdx) % mats.length]);
       tray.position.set(tx, 0.92, tz);
       wallCase.add(tray);
     });
   }
-  addObstacle(-14.35, -5.45, -5.88, -4.8);
+  addObstacle(-14.45, -7.15, -5.88, -4.8);
 
   // ブース中央のアイランド冷蔵ケース（X:-9.8, Z:-2.4, 幅4.0m × 奥行1.3m）
   const island = new THREE.Group();
@@ -830,51 +1079,51 @@ function buildDeliBakeryZone(scene, addObstacle) {
     bgHex: '#7c2d12', accentHex: '#fbbf24',
   });
 
-  // 奥壁：お惣菜キッチン覗き窓＆ベーカリー窯出し窓
+  // 奥壁：お惣菜キッチン覗き窓＆ベーカリー窯出し窓（専用通用口X:+5.2..+6.8を避けて配置）
   const deliWin = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.4, 1.35),
+    new THREE.PlaneGeometry(3.2, 1.35),
     new THREE.MeshStandardMaterial({ map: makeKitchenWindowTexture('お惣菜キッチン  DELI KITCHEN', '#fffbeb'), roughness: 0.25 })
   );
-  deliWin.position.set(7.6, 2.15, -5.84);
+  deliWin.position.set(8.8, 2.15, -5.84);
   scene.add(deliWin);
 
   const bakeWin = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.4, 1.35),
+    new THREE.PlaneGeometry(3.2, 1.35),
     new THREE.MeshStandardMaterial({ map: makeKitchenWindowTexture('焼きたてパン工房  BAKERY OVEN', '#fef3c7'), roughness: 0.25 })
   );
-  bakeWin.position.set(12.2, 2.15, -5.84);
+  bakeWin.position.set(12.6, 2.15, -5.84);
   scene.add(bakeWin);
 
-  // 奥壁ホットデリカ＆焼き立てパン対面カウンター（幅 8.8m）
+  // 奥壁ホットデリカ＆焼き立てパン対面カウンター（幅 7.2m, X:+7.2..+14.4、左端に通用口確保）
   const wallCounter = new THREE.Group();
-  wallCounter.position.set(9.9, 0, -5.32);
+  wallCounter.position.set(10.8, 0, -5.32);
   scene.add(wallCounter);
 
-  const wBase = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.84, 0.96), counterDark);
+  const wBase = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.84, 0.96), counterDark);
   wBase.position.y = 0.42;
   wBase.castShadow = true;
   wBase.receiveShadow = true;
   wallCounter.add(wBase);
 
-  const wDeck = new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.06, 0.88), warmTop);
+  const wDeck = new THREE.Mesh(new THREE.BoxGeometry(7.1, 0.06, 0.88), warmTop);
   wDeck.position.y = 0.86;
   wallCounter.add(wDeck);
 
-  const sneezeGuard = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.3, 0.03), warmGlass);
+  const sneezeGuard = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.3, 0.03), warmGlass);
   sneezeGuard.position.set(0, 1.04, 0.4);
   wallCounter.add(sneezeGuard);
 
   const deliMats = ['#d97706', '#f59e0b', '#b45309', '#fcd34d'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45 }));
   const packGeo = new THREE.BoxGeometry(0.28, 0.08, 0.22);
-  for (let i = 0; i < 20; i++) {
-    const tx = -4.0 + (i / 19) * 8.0;
+  for (let i = 0; i < 16; i++) {
+    const tx = -3.2 + (i / 15) * 6.4;
     [-0.16, 0.16].forEach((tz, rIdx) => {
       const pack = new THREE.Mesh(packGeo, deliMats[(i + rIdx) % deliMats.length]);
       pack.position.set(tx, 0.93, tz);
       wallCounter.add(pack);
     });
   }
-  addObstacle(5.45, 14.35, -5.88, -4.8);
+  addObstacle(7.15, 14.45, -5.88, -4.8);
 
   // 中央アイランド1：お弁当・揚げ物平台（X:+8.2, Z:-2.4, 幅3.0m × 奥行1.25m）
   const bentoTable = new THREE.Group();
@@ -963,11 +1212,11 @@ function buildDairyFrozenZone(scene, addObstacle) {
     bgHex: '#0c4a6e', accentHex: '#38bdf8',
   });
 
-  // 右壁：長さ 10.2m 多段オープン冷蔵ショーケース（X = +14.5, Z = +6.3）
+  // 右壁：長さ 8.4m 多段オープン冷蔵ショーケース（X = +14.5, Z = +7.4 ※Z:+1.0..+2.6の日配通用口を空ける）
   const caseX = 14.5;
-  const caseZ = 6.3;
+  const caseZ = 7.4;
   const caseD = 0.8;
-  const caseLen = 10.2;
+  const caseLen = 8.4;
   const caseH = 2.18;
 
   const g = new THREE.Group();
@@ -1130,12 +1379,12 @@ function buildProduceZone(scene, addObstacle) {
     bgHex: '#1b5e36', accentHex: '#facc15',
   });
 
-  // 左壁（X=-14.48）：長さ 9.8m 傾斜青果オープンケース
+  // 左壁（X=-14.48）：長さ 8.2m 傾斜青果オープンケース（Z:+3.2..+11.4 ※Z:+1.0..+2.6の青果通用口を空ける）
   const wallVeg = new THREE.Group();
-  wallVeg.position.set(-14.48, 0, 6.3);
+  wallVeg.position.set(-14.48, 0, 7.3);
   scene.add(wallVeg);
 
-  const wLen = 9.8;
+  const wLen = 8.2;
   const wBase = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.72, wLen), darkWoodMat);
   wBase.position.y = 0.36;
   wBase.castShadow = true;
@@ -1161,7 +1410,7 @@ function buildProduceZone(scene, addObstacle) {
       wallVeg.add(crate);
     }
   });
-  addObstacle(-15.05, -14.0, 6.3 - wLen / 2 - 0.05, 6.3 + wLen / 2 + 0.05);
+  addObstacle(-15.05, -14.0, 7.3 - wLen / 2 - 0.05, 7.3 + wLen / 2 + 0.05);
 
   // 中央アイランド：木製青果平台ワゴン × 3台
   const produceConfigs = [
@@ -2094,21 +2343,21 @@ function buildShoppingBasketsAndCarts(scene, addObstacle, entCenterX) {
 }
 
 /* =========================================================
- * バックヤード：大型スチール在庫ラック・回収カゴ・シャッター・小物
+ * グロッサリーバックヤード：大型スチール在庫ラック・回収カゴ・小物
  * ========================================================= */
 function buildBackyardRack(scene, addObstacle, rackSlots) {
   const rackX = 0;
-  const rackZ = -13.1;
-  const rackW = 7.8;
-  const rackD = 0.98;
+  const rackZ = -12.15;
+  const rackW = 6.0;
+  const rackD = 0.96;
   const rackH = 2.42;
 
   const steelMat = new THREE.MeshStandardMaterial({ color: '#4d5762', roughness: 0.4, metalness: 0.68 });
   const beamOrange = new THREE.MeshStandardMaterial({ color: '#d97706', roughness: 0.48, metalness: 0.25 });
   const boardMat = new THREE.MeshStandardMaterial({ color: '#9ba3ad', roughness: 0.72, metalness: 0.2 });
 
-  const postXs = [-3.85, -1.28, 1.28, 3.85];
-  const postZs = [rackZ - 0.44, rackZ + 0.44];
+  const postXs = [-2.96, -0.99, 0.99, 2.96];
+  const postZs = [rackZ - 0.43, rackZ + 0.43];
   const postGeo = new THREE.BoxGeometry(0.065, rackH, 0.065);
   for (const px of postXs) {
     for (const pz of postZs) {
@@ -2136,9 +2385,9 @@ function buildBackyardRack(scene, addObstacle, rackSlots) {
   });
 
   const baySpecs = [
-    { key: 'greentea', x: -2.56 },
+    { key: 'greentea', x: -1.98 },
     { key: 'chips', x: 0.0 },
-    { key: 'noodle', x: 2.56 },
+    { key: 'noodle', x: 1.98 },
   ];
   const topBoxMat = new THREE.MeshStandardMaterial({ color: '#b4895c', roughness: 0.85 });
 
@@ -2146,22 +2395,22 @@ function buildBackyardRack(scene, addObstacle, rackSlots) {
     const prod = PRODUCTS[key];
     const tex = makeSignTexture(prod.shortName, '在庫ラック / STOCK', prod.color, '#ffffff');
     const sign = new THREE.Mesh(
-      new THREE.BoxGeometry(1.9, 0.36, 0.045),
+      new THREE.BoxGeometry(1.75, 0.36, 0.045),
       new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 })
     );
     sign.position.set(x, 2.42, rackZ + 0.46);
     scene.add(sign);
 
     [
-      new THREE.Vector3(x - 0.42, shelfYs[1] + 0.025, rackZ + 0.06),
-      new THREE.Vector3(x + 0.42, shelfYs[1] + 0.025, rackZ + 0.06),
+      new THREE.Vector3(x - 0.4, shelfYs[1] + 0.025, rackZ + 0.06),
+      new THREE.Vector3(x + 0.4, shelfYs[1] + 0.025, rackZ + 0.06),
       new THREE.Vector3(x, shelfYs[0] + 0.025, rackZ + 0.06),
     ].forEach((pos) => {
       rackSlots.push({ productId: key, basePos: pos });
     });
 
-    [-0.52, 0.52].forEach((dx) => {
-      const reserve = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.44), topBoxMat);
+    [-0.44, 0.44].forEach((dx) => {
+      const reserve = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, 0.42), topBoxMat);
       reserve.position.set(x + dx, shelfYs[2] + 0.205, rackZ);
       reserve.castShadow = true;
       scene.add(reserve);
@@ -2172,7 +2421,7 @@ function buildBackyardRack(scene, addObstacle, rackSlots) {
 }
 
 function buildRecycleCage(scene, addObstacle) {
-  const bx = 6.4;
+  const bx = 4.1;
   const bz = -8.8;
   const binGroup = new THREE.Group();
   binGroup.position.set(bx, 0, bz);
@@ -2256,41 +2505,25 @@ function buildRecycleCage(scene, addObstacle) {
 }
 
 function buildBackyardProps(scene, addObstacle) {
-  // 搬入用シャッター（左壁 X = -8.97, Z = -10.2）
-  const shutterFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(0.08, 3.15, 3.6),
-    new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.45, metalness: 0.6 })
-  );
-  shutterFrame.position.set(-8.97, 1.575, -10.2);
-  scene.add(shutterFrame);
-
-  const shutterFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.4, 3.0),
-    new THREE.MeshStandardMaterial({ map: makeShutterTexture(), roughness: 0.55, metalness: 0.45 })
-  );
-  shutterFace.rotation.y = Math.PI / 2;
-  shutterFace.position.set(-8.92, 1.51, -10.2);
-  scene.add(shutterFace);
-
-  // 業務連絡ホワイトボード（左壁手前 X = -8.96, Z = -7.2）
+  // 業務連絡ホワイトボード（グロッサリーBY 左手前仕切り壁 X = -5.36, Z = -6.8）
   const wbFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(0.05, 0.96, 1.52),
+    new THREE.BoxGeometry(0.05, 0.96, 1.38),
     new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.35, metalness: 0.6 })
   );
-  wbFrame.position.set(-8.96, 1.7, -7.2);
+  wbFrame.position.set(-5.36, 1.7, -6.8);
   scene.add(wbFrame);
 
   const wbFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.44, 0.88),
+    new THREE.PlaneGeometry(1.3, 0.88),
     new THREE.MeshStandardMaterial({ map: makeWhiteboardTexture(), roughness: 0.25 })
   );
   wbFace.rotation.y = Math.PI / 2;
-  wbFace.position.set(-8.93, 1.7, -7.2);
+  wbFace.position.set(-5.33, 1.7, -6.8);
   scene.add(wbFace);
 
-  // 赤い消火器（出入口横 X = +2.3, Z = -6.36）
+  // 赤い消火器（中央出入口横 X = +2.2, Z = -6.36）
   const extGroup = new THREE.Group();
-  extGroup.position.set(2.3, 0, -6.36);
+  extGroup.position.set(2.2, 0, -6.36);
   const redMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.3, metalness: 0.3 });
   const blackMat = new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.6 });
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.44, 14), redMat);
@@ -2302,13 +2535,13 @@ function buildBackyardProps(scene, addObstacle) {
   extGroup.add(valve);
   scene.add(extGroup);
 
-  // パレット＋オリコン積み上げ（右奥 X = +7.5, Z = -12.4）
+  // パレット＋オリコン積み上げ（グロッサリーBY 左手前隅 X = -4.1, Z = -6.75）
   const palletGroup = new THREE.Group();
-  palletGroup.position.set(7.5, 0, -12.4);
+  palletGroup.position.set(-4.1, 0, -6.75);
   scene.add(palletGroup);
 
   const palletMat = new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.55 });
-  const pallet = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.13, 1.1), palletMat);
+  const pallet = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.13, 1.05), palletMat);
   pallet.position.y = 0.065;
   pallet.castShadow = true;
   pallet.receiveShadow = true;
@@ -2324,5 +2557,175 @@ function buildBackyardProps(scene, addObstacle) {
     palletGroup.add(crate);
   });
 
-  addObstacle(6.9, 8.1, -13.0, -11.8);
+  addObstacle(-4.68, -3.52, -7.32, -6.18);
+}
+
+/* =========================================================
+ * 残り4部門の独立バックヤード設備（鮮魚・精肉 / お惣菜・パン / 青果 / 日配・冷凍）
+ * ========================================================= */
+function buildDepartmentBackyards(scene, addObstacle) {
+  const stainlessMat = new THREE.MeshStandardMaterial({ color: '#cfd7df', roughness: 0.26, metalness: 0.78 });
+  const darkMetalMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.45, metalness: 0.6 });
+  const coldWallMat = new THREE.MeshStandardMaterial({ color: '#dce4ec', roughness: 0.38, metalness: 0.22 });
+  const whiteBoxMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.7 });
+  const greenCrateMat = new THREE.MeshStandardMaterial({ color: '#166534', roughness: 0.55 });
+  const blueCrateMat = new THREE.MeshStandardMaterial({ color: '#1d4ed8', roughness: 0.5 });
+  const brownCrateMat = new THREE.MeshStandardMaterial({ color: '#92400e', roughness: 0.65 });
+  const palletBlueMat = new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.55 });
+
+  // 共通ヘルパー：ステンレス作業台＋シンク
+  function addStainlessTable(x, z, w, d, withSink = false) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, d), stainlessMat);
+    top.position.y = 0.86;
+    top.castShadow = true;
+    top.receiveShadow = true;
+    g.add(top);
+
+    const under = new THREE.Mesh(new THREE.BoxGeometry(w - 0.14, 0.03, d - 0.14), stainlessMat);
+    under.position.y = 0.26;
+    g.add(under);
+
+    const legGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.84, 8);
+    [
+      [-w / 2 + 0.08, -d / 2 + 0.08],
+      [w / 2 - 0.08, -d / 2 + 0.08],
+      [-w / 2 + 0.08, d / 2 - 0.08],
+      [w / 2 - 0.08, d / 2 - 0.08],
+    ].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(legGeo, stainlessMat);
+      leg.position.set(lx, 0.42, lz);
+      g.add(leg);
+    });
+
+    if (withSink) {
+      const basin = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.min(0.9, w * 0.35), 0.18, d - 0.22),
+        new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.35, metalness: 0.7 })
+      );
+      basin.position.set(-w * 0.25, 0.78, 0);
+      g.add(basin);
+      const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.34, 8), stainlessMat);
+      faucet.position.set(-w * 0.25, 1.06, -d / 2 + 0.12);
+      g.add(faucet);
+    }
+
+    scene.add(g);
+    addObstacle(x - w / 2 - 0.04, x + w / 2 + 0.04, z - d / 2 - 0.04, z + d / 2 + 0.04);
+  }
+
+  // 共通ヘルパー：プレハブ冷蔵・冷凍庫ユニット（壁付き断熱ボックス＋温度表示ドア）
+  function addColdRoomUnit({ x, z, w, d, h = 2.6, doorFace = '+z', title, tempText, accentHex }) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), coldWallMat);
+    body.position.y = h / 2;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
+
+    const doorTex = makeColdRoomDoorTexture(title, tempText, accentHex);
+    const doorMat = new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.32, metalness: 0.35 });
+    const doorPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 2.08), doorMat);
+
+    if (doorFace === '+z') {
+      doorPlane.position.set(0, 1.08, d / 2 + 0.015);
+    } else if (doorFace === '+x') {
+      doorPlane.rotation.y = Math.PI / 2;
+      doorPlane.position.set(w / 2 + 0.015, 1.08, 0);
+    } else if (doorFace === '-x') {
+      doorPlane.rotation.y = -Math.PI / 2;
+      doorPlane.position.set(-w / 2 - 0.015, 1.08, 0);
+    }
+    g.add(doorPlane);
+
+    scene.add(g);
+    addObstacle(x - w / 2 - 0.04, x + w / 2 + 0.04, z - d / 2 - 0.04, z + d / 2 + 0.04);
+  }
+
+  // 共通ヘルパー：パレット＋コンテナ積み上げ
+  function addCratePallet(x, z, crateMat, count = 4) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    const pal = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.13, 1.05), palletBlueMat);
+    pal.position.y = 0.065;
+    pal.castShadow = true;
+    g.add(pal);
+    for (let i = 0; i < count; i++) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.26, 0.46), crateMat);
+      c.position.set((i % 2 === 0 ? -0.1 : 0.1), 0.26 + i * 0.27, 0);
+      c.castShadow = true;
+      g.add(c);
+    }
+    scene.add(g);
+    addObstacle(x - 0.56, x + 0.56, z - 0.56, z + 0.56);
+  }
+
+  // 搬入用シャッター（西外壁：青果・鮮魚搬入口、東外壁：日配・惣菜搬入口）
+  const shutterMat = new THREE.MeshStandardMaterial({ map: makeShutterTexture(), roughness: 0.55, metalness: 0.45 });
+  [-1, 1].forEach((side) => {
+    const sx = side * 19.96;
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.15, 3.6), darkMetalMat);
+    frame.position.set(sx, 1.575, -10.2);
+    scene.add(frame);
+
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.0), shutterMat);
+    face.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+    face.position.set(sx - side * 0.05, 1.51, -10.2);
+    scene.add(face);
+  });
+
+  // ---- 1. 鮮魚・精肉バックヤード（加工室 X:-15..-5.5, Z:-13.2..-6.0） ----
+  // 覗き窓裏の大型ステンレス加工台＆シンク
+  addStainlessTable(-10.8, -6.95, 4.8, 0.95, true);
+  // 鮮魚・精肉 プレハブ冷蔵室（2°C）
+  addColdRoomUnit({
+    x: -13.4, z: -11.95, w: 2.3, d: 1.9, doorFace: '+z',
+    title: '鮮魚・精肉 冷蔵室', tempText: '+2.0°C', accentHex: '#0284c7',
+  });
+  // 発泡スチロール魚箱パレット
+  addCratePallet(-7.1, -11.95, whiteBoxMat, 4);
+
+  // ---- 2. お惣菜・ベーカリーバックヤード（厨房 X:+5.5..+15.0, Z:-13.2..-6.0） ----
+  // 覗き窓裏のステンレス調理台＆シンク
+  addStainlessTable(10.8, -6.95, 4.8, 0.95, true);
+  // 頭上の大型業務用レンジフード
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.55, 1.1), stainlessMat);
+  hood.position.set(10.8, 2.65, -6.95);
+  scene.add(hood);
+  // 食材保冷庫（4°C）
+  addColdRoomUnit({
+    x: 13.4, z: -11.95, w: 2.3, d: 1.9, doorFace: '+z',
+    title: '厨房 食材冷蔵庫', tempText: '+4.0°C', accentHex: '#d97706',
+  });
+  // パン・惣菜番重（ブラウンコンテナ）パレット
+  addCratePallet(7.1, -11.95, brownCrateMat, 5);
+
+  // ---- 3. 青果バックヤード（西ウイング X:-20.0..-15.0, Z:-13.2..+10.8） ----
+  // 青果用プレハブ保冷庫（5°C）
+  addColdRoomUnit({
+    x: -18.85, z: -3.6, w: 1.95, d: 2.8, doorFace: '+x',
+    title: '青果 保冷庫', tempText: '+5.0°C', accentHex: '#16a34a',
+  });
+  // 野菜洗浄シンク＆選別作業台
+  addStainlessTable(-18.95, 4.2, 1.15, 3.2, true);
+  // 青果コンテナ山積みパレット（2基）
+  addCratePallet(-18.6, 8.8, greenCrateMat, 4);
+  addCratePallet(-16.4, 8.8, greenCrateMat, 3);
+
+  // ---- 4. 日配・冷凍バックヤード（東ウイング X:+15.0..+20.0, Z:-13.2..+10.8） ----
+  // 大型ウォークイン冷蔵庫（乳製品・日配用 4°C）
+  addColdRoomUnit({
+    x: 18.85, z: -3.6, w: 1.95, d: 2.8, doorFace: '-x',
+    title: '日配・乳製品 冷蔵庫', tempText: '+4.0°C', accentHex: '#0284c7',
+  });
+  // 大型ウォークイン冷凍庫（冷凍食品・アイス用 -20°C）
+  addColdRoomUnit({
+    x: 18.85, z: 4.2, w: 1.95, d: 2.8, doorFace: '-x',
+    title: '冷凍食品 冷凍庫', tempText: '-20.0°C', accentHex: '#1e3a8a',
+  });
+  // 牛乳クレート＆チルドパレット（2基）
+  addCratePallet(18.6, 8.8, blueCrateMat, 4);
+  addCratePallet(16.4, 8.8, blueCrateMat, 3);
 }

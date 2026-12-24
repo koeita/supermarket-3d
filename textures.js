@@ -1385,3 +1385,68 @@ export function makeKitchenWindowTexture(title, tintHex = '#e6f2fa') {
 
   return toTexture(c);
 }
+
+// バックヤード用 プレハブ冷蔵・冷凍庫の断熱ステンレスドア（デジタル温度表示付き）
+export function makeColdRoomDoorTexture(title, tempText, accentHex = '#0284c7') {
+  const c = document.createElement('canvas');
+  c.width = 384;
+  c.height = 640;
+  const ctx = c.getContext('2d');
+
+  // ステンレス断熱パネル
+  ctx.fillStyle = '#cfd7df';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // 外周の黒ゴムパッキン枠
+  ctx.strokeStyle = '#2b3440';
+  ctx.lineWidth = 18;
+  ctx.strokeRect(9, 9, c.width - 18, c.height - 18);
+
+  // 上部カテゴリ帯
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(28, 36, c.width - 56, 74);
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 30px "Noto Sans JP", sans-serif';
+  ctx.fillText(title, c.width / 2, 74);
+
+  // デジタル温度計ディスプレイ
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(96, 140, 192, 76);
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(96, 140, 192, 76);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = '700 42px "Roboto Mono", monospace';
+  ctx.fillText(tempText, c.width / 2, 180);
+
+  // 小さな覗き窓（二重ガラス）
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(112, 246, 160, 132);
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(122, 256, 140, 112);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.beginPath();
+  ctx.moveTo(132, 256);
+  ctx.lineTo(180, 256);
+  ctx.lineTo(146, 368);
+  ctx.lineTo(122, 368);
+  ctx.closePath();
+  ctx.fill();
+
+  // 業務用大型レバーハンドル
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(300, 310, 34, 120);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(306, 326, 22, 88);
+
+  // 下部アルミキックプレート
+  ctx.fillStyle = '#9aa4af';
+  ctx.fillRect(24, 486, c.width - 48, 126);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = '700 20px "Noto Sans JP", sans-serif';
+  ctx.fillText('開閉注意・扉を確実に閉めること', c.width / 2, 548);
+
+  return toTexture(c);
+}
