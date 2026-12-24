@@ -74,7 +74,7 @@ function toTexture(canvas, repeatX = 1, repeatY = 1) {
 /* =========================================================
  * 1. 売り場 Pタイル床テクスチャ（日本のスーパー定番・30cm角石目調）
  * ========================================================= */
-export function makeSalesFloorTexture() {
+export function makeSalesFloorTexture(repeatX = 18, repeatY = 15) {
   const size = 512;
   const c = document.createElement('canvas');
   c.width = size;
@@ -128,13 +128,13 @@ export function makeSalesFloorTexture() {
     ctx.stroke();
   }
 
-  return toTexture(c, 10, 8.5);
+  return toTexture(c, repeatX, repeatY);
 }
 
 /* =========================================================
  * 2. バックヤード塗床テクスチャ（防塵グレーエポキシ＋使用感）
  * ========================================================= */
-export function makeBackyardFloorTexture() {
+export function makeBackyardFloorTexture(repeatX = 6, repeatY = 3.5) {
   const size = 512;
   const c = document.createElement('canvas');
   c.width = size;
@@ -165,13 +165,13 @@ export function makeBackyardFloorTexture() {
   ctx.lineWidth = 3;
   ctx.strokeRect(1.5, 1.5, size - 3, size - 3);
 
-  return toTexture(c, 4, 3);
+  return toTexture(c, repeatX, repeatY);
 }
 
 /* =========================================================
  * 3. システム天井テクスチャ（ジプトーン＋アルミTバー）
  * ========================================================= */
-export function makeCeilingTileTexture() {
+export function makeCeilingTileTexture(repeatX = 14, repeatY = 12) {
   const size = 512;
   const c = document.createElement('canvas');
   c.width = size;
@@ -206,7 +206,7 @@ export function makeCeilingTileTexture() {
     ctx.stroke();
   }
 
-  return toTexture(c, 8, 7);
+  return toTexture(c, repeatX, repeatY);
 }
 
 /* =========================================================
@@ -907,6 +907,188 @@ export function makeEmptyBoxTexture() {
   ctx.fillText('空箱', c.width / 2, 174);
   ctx.font = '700 22px "Roboto Mono", sans-serif';
   ctx.fillText('RECYCLE', c.width / 2, 222);
+
+  return toTexture(c);
+}
+
+/* =========================================================
+ * 10. 出入口・自動ドア・風除室・外構・搬入シャッター用テクスチャ
+ * ========================================================= */
+export function makeEntranceSignTexture(mainText = '出入口', subText = 'ENTRANCE / いらっしゃいませ') {
+  const c = document.createElement('canvas');
+  c.width = 640;
+  c.height = 144;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#1d5e3a';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.fillStyle = '#d4b44a';
+  ctx.fillRect(0, 0, c.width, 10);
+  ctx.fillRect(0, c.height - 10, c.width, 10);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 54px "Noto Sans JP", sans-serif';
+  ctx.fillText(mainText, c.width / 2, 58);
+
+  ctx.fillStyle = '#dcfce7';
+  ctx.font = '600 22px "Roboto Mono", "Noto Sans JP", sans-serif';
+  ctx.fillText(subText, c.width / 2, 108);
+
+  return toTexture(c);
+}
+
+// 自動ドアの衝突防止ライン＋ステッカー（透過背景）
+export function makeAutoDoorStickerTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  ctx.fillStyle = 'rgba(36, 115, 71, 0.9)';
+  ctx.fillRect(0, 44, c.width, 40);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.fillRect(0, 36, c.width, 6);
+  ctx.fillRect(0, 86, c.width, 6);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 24px "Noto Sans JP", sans-serif';
+  ctx.fillText('自動ドア  AUTOMATIC', c.width / 2, 64);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+// 営業時間・店舗ご案内ボード（風除室・出入口横）
+export function makeStoreHoursBoardTexture() {
+  const c = document.createElement('canvas');
+  c.width = 384;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#faf9f5';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.fillStyle = '#1d5e3a';
+  ctx.fillRect(0, 0, c.width, 112);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 34px "Noto Sans JP", sans-serif';
+  ctx.fillText('マルミヤ食品館', c.width / 2, 46);
+  ctx.font = '600 18px "Roboto Mono", sans-serif';
+  ctx.fillStyle = '#bbf7d0';
+  ctx.fillText('FRESH SUPERMARKET', c.width / 2, 86);
+
+  ctx.fillStyle = '#1f2933';
+  ctx.font = '700 22px "Noto Sans JP", sans-serif';
+  ctx.fillText('営業時間のご案内', c.width / 2, 158);
+
+  ctx.fillStyle = '#1d5e3a';
+  ctx.font = '700 44px "Roboto Mono", sans-serif';
+  ctx.fillText('9:00 - 22:00', c.width / 2, 222);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 20px "Noto Sans JP", sans-serif';
+  ctx.fillText('年中無休・駐車場 48台完備', c.width / 2, 276);
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(36, 314, c.width - 72, 3);
+
+  const notes = [
+    '・毎週火曜日は特売市',
+    '・マイバッグご持参にご協力を',
+    '・店内でのカート走行にご注意',
+  ];
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#334155';
+  ctx.font = '500 18px "Noto Sans JP", sans-serif';
+  notes.forEach((line, idx) => {
+    ctx.fillText(line, 44, 358 + idx * 42);
+  });
+
+  ctx.strokeStyle = '#1d5e3a';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5, 5, c.width - 10, c.height - 10);
+
+  return toTexture(c);
+}
+
+// 玄関大型泥落としマット（深緑リブ）
+export function makeDoormatTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#1f2428';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.fillStyle = '#254a36';
+  ctx.fillRect(18, 18, c.width - 36, c.height - 36);
+
+  for (let y = 24; y < c.height - 22; y += 8) {
+    ctx.fillStyle = y % 16 === 0 ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.06)';
+    ctx.fillRect(22, y, c.width - 44, 4);
+  }
+
+  return toTexture(c);
+}
+
+// 店外駐車場アスファルト
+export function makeParkingAsphaltTexture() {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#4e545c';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(25,28,32,0.22)' : 'rgba(215,220,226,0.12)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  return toTexture(c, 12, 6);
+}
+
+// バックヤード搬入用シャッター
+export function makeShutterTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#9aa3ad';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  for (let y = 0; y < c.height; y += 16) {
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(0, y, c.width, 4);
+    ctx.fillStyle = 'rgba(30,36,42,0.26)';
+    ctx.fillRect(0, y + 12, c.width, 4);
+  }
+
+  ctx.fillStyle = '#eab308';
+  ctx.fillRect(0, c.height - 44, c.width, 32);
+  ctx.fillStyle = '#1e2226';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 22px "Noto Sans JP", sans-serif';
+  ctx.fillText('搬入口シャッター  開閉注意', c.width / 2, c.height - 28);
 
   return toTexture(c);
 }

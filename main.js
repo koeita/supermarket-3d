@@ -134,6 +134,10 @@ class SoundFX {
     }
   }
 
+  autoDoor(opening) {
+    this.playNoise(0.18, opening ? 520 : 380, 0.024);
+  }
+
   error() {
     this.playTone(165, 130, 0.14, 'sawtooth', 0.045);
   }
@@ -175,14 +179,14 @@ const resultRecycled = document.getElementById('result-recycled');
  * Three.js セットアップ ＋ RoomEnvironment IBL
  * ========================================================= */
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#dfe4ea');
-scene.fog = new THREE.Fog('#dfe4ea', 18, 34);
+scene.background = new THREE.Color('#cce2f5');
+scene.fog = new THREE.Fog('#dbe8f4', 28, 64);
 
 const camera = new THREE.PerspectiveCamera(
   66,
   window.innerWidth / window.innerHeight,
   0.08,
-  60
+  90
 );
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -219,6 +223,7 @@ const emptyBoxTexture = makeEmptyBoxTexture();
  * ========================================================= */
 const obstacles = [];
 const curtainStrips = [];
+const autoDoors = [];
 const shelfZones = [];
 const rackSlots = [];
 let recycleHitMesh = null;
@@ -421,7 +426,7 @@ function resetGame() {
     createBoxEntity(productId, basePos);
   });
 
-  playerObject.position.set(0.55, EYE_HEIGHT, -5.25);
+  playerObject.position.set(0.65, EYE_HEIGHT, -5.65);
   playerObject.rotation.set(0, 0.25, 0);
   camera.rotation.set(0, 0, 0);
 
@@ -815,7 +820,7 @@ function updateMovement(dt) {
   if (keys.right) tmpMove.add(tmpRight);
   if (keys.left) tmpMove.sub(tmpRight);
 
-  const speed = state.pushingCart ? 2.75 : state.holdingBox ? 3.25 : 3.85;
+  const speed = state.pushingCart ? 3.1 : state.holdingBox ? 3.6 : 4.3;
   let movedDist = 0;
 
   if (tmpMove.lengthSq() > 0) {
@@ -974,6 +979,25 @@ function updateBoxesAndAnimations(dt) {
     strip.angle = THREE.MathUtils.lerp(strip.angle, targetAngle, 1 - Math.exp(-8 * dt));
     strip.pivot.rotation.x = strip.angle;
   });
+
+  // 自動ドア開閉アニメーション（人感センサー反応）
+  autoDoors.forEach((door) => {
+    const checkNear = (ax, az) => {
+      const dx = Math.abs(ax - door.centerX);
+      const dz = Math.abs(az - door.centerZ);
+      return dx < 2.2 && dz < door.sensorRange;
+    };
+    const shouldOpen = checkNear(pPos.x, pPos.z) || (cPos && checkNear(cPos.x, cPos.z));
+    if (shouldOpen !== Boolean(door.wasOpen)) {
+      door.wasOpen = shouldOpen;
+      if (controls.isLocked) sfx.autoDoor(shouldOpen);
+    }
+    const target = shouldOpen ? 1 : 0;
+    door.progress = THREE.MathUtils.lerp(door.progress, target, 1 - Math.exp(-6.5 * dt));
+    const offset = door.closedOffset + door.openDist * door.progress;
+    door.leftLeaf.position.x = -offset;
+    door.rightLeaf.position.x = offset;
+  });
 }
 
 /* =========================================================
@@ -1083,6 +1107,7 @@ const worldRefs = buildSupermarketWorld({
   curtainStrips,
   shelfZones,
   rackSlots,
+  autoDoors,
 });
 recycleHitMesh = worldRefs.recycleHitMesh;
 
